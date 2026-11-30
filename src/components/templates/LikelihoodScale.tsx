@@ -6,8 +6,9 @@ import { celebratoryOpener, skillBeat } from "@/lib/celebrate";
 import type { BagProblem, Likelihood } from "@/content/generators/probability";
 import { cn } from "@/lib/utils";
 import InteractivePrizeBag, { type DrawableBag } from "@/components/InteractivePrizeBag";
+import InteractiveCoin from "@/components/InteractiveCoin";
 
-export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string; explanation: string; drawBag?: DrawableBag }
+export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string; explanation: string; drawBag?: DrawableBag; flipCoin?: boolean }
 
 const SCALE: { id: Likelihood; label: string }[] = [
   { id: "impossible", label: "Impossible" },
@@ -75,6 +76,7 @@ const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLa
           <>
             <p className="text-center font-medium text-card-foreground">{item.e.text}</p>
             {item.e.drawBag && <InteractivePrizeBag key={`event-${idx}`} bag={item.e.drawBag} />}
+            {item.e.flipCoin && <InteractiveCoin key={`coin-${idx}`} />}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Likelihood scale">
               {SCALE.map((s) => (
                 <Button key={s.id} variant={solved && s.id === item.e.answer ? "default" : "outline"} className="min-h-11 text-xs px-2 whitespace-normal" onClick={() => answerEvent(s.id)}>

@@ -3,3 +3,5 @@
 - [x] Verify generation, answer counting, and both practice flows.
 - [x] Add accessible hands-on token draws to arcade prize-bag lessons and practice.
 - [x] Verify drawing, retries, progression, and phone layout.
+- [x] Add an accessible, offline-ready coin flip to Lucy’s coin question and verify flips do not solve answers.
+- [x] Fix colored prize-bag tokens so their appearance matches the question and remains accessible.

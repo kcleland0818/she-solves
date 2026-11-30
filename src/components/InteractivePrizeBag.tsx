@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import type { Bag } from "@/content/generators/probability";
+import type { Bag, PrizeColor } from "@/content/generators/probability";
 import { drawPrizeToken } from "@/lib/prizeBag";
 import { useMotionReduced } from "@/hooks/use-motion-reduced";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 export interface DrawableBag extends Bag {
   prizeName: string;
   otherName?: string;
+  prizeColor?: PrizeColor;
+  otherColor?: PrizeColor;
 }
 
 /** idle → reaching (bag wobbles) → revealing (token rises out) → idle */
@@ -28,17 +30,25 @@ const SPARKLES = [
   { x: 26, y: 30, delay: 105 },
 ];
 
-const Token = ({ prize, className, style }: { prize: boolean; className?: string; style?: CSSProperties }) => (
+const COLOR_CLASSES: Record<PrizeColor, string> = {
+  gold: "bg-arcade-gold",
+  red: "bg-arcade-red",
+  blue: "bg-arcade-blue",
+  green: "bg-arcade-green",
+};
+
+const Token = ({ prize, color, className, style }: { prize: boolean; color?: PrizeColor; className?: string; style?: CSSProperties }) => (
   <span
     aria-hidden="true"
     style={style}
     className={cn(
       "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold",
       prize ? "border-arcade-deep bg-arcade-gold text-arcade-deep" : "border-border bg-background text-foreground",
+      color && [COLOR_CLASSES[color], "border-foreground"],
       className,
     )}
   >
-    {prize ? "★" : "○"}
+    {color ? <span className="flex h-4 w-4 items-center justify-center rounded-full bg-card text-xs text-card-foreground">{prize ? "★" : "○"}</span> : prize ? "★" : "○"}
   </span>
 );
 
@@ -118,12 +128,13 @@ const InteractivePrizeBag = ({ bag }: { bag: DrawableBag }) => {
                   ))}
                 </span>
               )}
-              <Token prize={pending} className="token-rise !h-9 !w-9 !text-base" />
+              <Token prize={pending} color={pending ? bag.prizeColor : bag.otherColor} className="token-rise !h-9 !w-9 !text-base" />
             </div>
           </div>
         )}
       </div>
       <p className="text-center text-xs text-muted-foreground">{bag.prizes} of {bag.total} are {bag.prizeName}</p>
+      {(bag.prizeColor || bag.otherColor) && <p className="text-center text-xs text-card-foreground">★ {bag.prizeName} · ○ {bag.otherName ?? "plain tokens"}</p>}
       <div className="flex min-h-24 max-w-44 content-start flex-wrap justify-center gap-1" role="img" aria-label={`Bag contents: ${bag.prizes} ${bag.prizeName}, ${bag.total - bag.prizes} ${bag.otherName ?? "plain tokens"}`}>
         {Array.from({ length: bag.total }, (_, i) => {
           const isPrize = i < bag.prizes;
@@ -132,6 +143,7 @@ const InteractivePrizeBag = ({ bag }: { bag: DrawableBag }) => {
             <Token
               key={i}
               prize={isPrize}
+              color={isPrize ? bag.prizeColor : bag.otherColor}
               className={highlight ? "token-pop" : undefined}
               style={highlight ? { animationDelay: `${(i % 6) * 60}ms` } : undefined}
             />
@@ -142,7 +154,7 @@ const InteractivePrizeBag = ({ bag }: { bag: DrawableBag }) => {
       <div className="flex min-h-28 w-full flex-col items-center gap-2" role="status" aria-live="polite" aria-atomic="true">
         {latest !== undefined ? (
           <>
-            <div key={draws.count} className="flex items-center gap-2 motion-safe:animate-fade-in"><Token prize={latest} /><span className="text-sm text-card-foreground">{latest ? "Prize token!" : "Non-prize token"}</span></div>
+            <div key={draws.count} className="flex items-center gap-2 motion-safe:animate-fade-in"><Token prize={latest} color={latest ? bag.prizeColor : bag.otherColor} /><span className="text-sm text-card-foreground">{bag.prizeColor || bag.otherColor ? `Drawn: ${latest ? bag.prizeName : bag.otherName ?? "plain tokens"}` : latest ? "Prize token!" : "Non-prize token"}</span></div>
             <p className="text-center text-xs text-muted-foreground">Draw {draws.count} · Returned to bag</p>
             <p className="text-center text-xs text-card-foreground">{draws.prizes} prizes in {draws.count} draws</p>
           </>

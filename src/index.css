@@ -341,3 +341,11 @@
   40% { transform: scale(1.28); }
 }
 .token-pop { animation: token-pop 0.5s ease-out; }
+
+/* A coin toss stays inside its reserved space, with no flashing. */
+@keyframes coin-flip {
+  0% { transform: translateY(0) rotateX(0deg); }
+  45% { transform: translateY(-36px) rotateX(540deg); }
+  100% { transform: translateY(0) rotateX(1080deg); }
+}
+.coin-flip { animation: coin-flip 0.9s ease-in-out; }

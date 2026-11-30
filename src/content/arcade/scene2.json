@@ -13,6 +13,7 @@
         "prizes": 6,
         "total": 6,
         "prizeName": "gold tokens",
+        "prizeColor": "gold",
         "otherName": "plain tokens"
       }
     },
@@ -30,7 +31,8 @@
       }
     },
     {
-      "text": "A coin lands on heads.",
+      "text": "A fair coin lands on heads.",
+      "flipCoin": true,
       "answer": "even",
       "hint": "A coin has two sides, each just as likely.",
       "explanation": "Heads and tails are equally likely, so heads has a 1 out of 2 chance. That is an even chance."
@@ -45,7 +47,9 @@
         "prizes": 0,
         "total": 6,
         "prizeName": "blue tokens",
-        "otherName": "red tokens"
+        "otherName": "red tokens",
+        "prizeColor": "blue",
+        "otherColor": "red"
       }
     },
     {
