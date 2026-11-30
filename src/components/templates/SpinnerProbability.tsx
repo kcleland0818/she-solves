@@ -109,11 +109,11 @@ const SpinnerProbability = ({ problems, heading, intro, skillLabel, nextLabel = 
       setStep("done"); onSolved?.();
       setFeedback(`${celebratoryOpener("arcade")} ${explanation} ${skillBeat(skillLabel)}`);
     } else if (d <= 0) {
-      setFeedback(`Not quite. The bottom number must be greater than zero because it counts all ${total} equal sections. ${explanation}`);
+      setFeedback("Not quite. A fraction's bottom number must be greater than zero: it represents all the possible outcomes. Count every equal section on the wheel, then try again.");
     } else if (d !== total) {
-      setFeedback(`Not quite. The bottom number counts every equal section, so it should be ${total}. The top number counts only the ${p.target} sections. ${explanation}`);
+      setFeedback(`Not quite. Probability compares the outcomes you want with all possible outcomes. Count the ${p.target} sections for the top number and every equal section for the bottom number. An equivalent fraction works too. Try again.`);
     } else {
-      setFeedback(`Not quite. Your bottom number correctly counts all ${total} sections, but the top number should count only the ${p.target} sections. ${explanation}`);
+      setFeedback(`Not quite. Your bottom number counts all the sections correctly. For the top number, count only the ${p.target} sections using their shapes and the color key, then try again.`);
     }
   };
 

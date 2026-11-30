@@ -56,7 +56,7 @@ const PredictionSimulator = ({ machines, heading, intro, skillLabel, nextLabel =
       setPredicted(true);
       setFeedback(`${celebratoryOpener("arcade")} ${explanation} Your prediction of ${expected} is right. Let's play and see what really happens!`);
     } else {
-      setFeedback(`Not quite. ${explanation} The best prediction is ${expected}.`);
+      setFeedback(`Not quite. First find the chance of getting a ${m.target}: compare how many of that plushie are in the machine with the total number of plushies. Multiply that fraction by the number of plays to estimate your wins, then try again.`);
     }
   };
   const run = () => {

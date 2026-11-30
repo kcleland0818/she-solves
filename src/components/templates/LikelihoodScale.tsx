@@ -61,15 +61,15 @@ const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLa
     if (item.kind !== "event" || solved) return;
     if (choice === item.e.answer) {
       setSolved(true); onSolved?.();
-      setFeedback(`${celebratoryOpener("arcade")} That's ${SCALE.find((s) => s.id === choice)!.label.toLowerCase()}. ${item.e.explanation}`);
-    } else setFeedback(`Not quite. ${item.e.hint} ${item.e.explanation}`);
+      setFeedback(`${celebratoryOpener("arcade")} That's ${SCALE.find((s) => s.id === choice)?.label.toLowerCase()}. ${item.e.explanation}`);
+    } else setFeedback(`Not quite. ${item.e.hint} Think about where that belongs on the chance scale, then try again.`);
   };
   const answerBag = (choice: 0 | 1) => {
     if (item.kind !== "bag" || solved) return;
     if (choice === item.b.answer) {
       setSolved(true); onSolved?.();
       setFeedback(`${celebratoryOpener("arcade")} ${bagExplanation(item.b)} ${skillBeat(skillLabel)}`);
-    } else setFeedback(`Not quite. Compare the prizes with each bag's total, not just which bag has more prizes. ${bagExplanation(item.b)}`);
+    } else setFeedback("Not quite. More prizes doesn't always mean a better chance if the bag also has more tokens. Write each bag's prize count over its total, then compare the fractions using a common denominator. Try again.");
   };
   const advance = () => {
     if (last) return onComplete();
