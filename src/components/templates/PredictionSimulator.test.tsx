@@ -11,9 +11,11 @@ it("explores probabilities without random play or completing the activity", () =
   render(<PredictionSimulator {...data} onComplete={onComplete} />);
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   expect(screen.getAllByText("Bear", { exact: true })).toHaveLength(2);
+  expect(screen.queryByText(/actual wins/i)).not.toBeInTheDocument();
   expect(onComplete).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: /Try the Challenge/ }));
   expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.getByRole("textbox")).toHaveFocus();
   expect(expectedWins(data.machines[0])).toBe(5);
 });
 
@@ -21,6 +23,8 @@ it("changing discovery contents updates the probability from zero bears to four 
   render(<PredictionSimulator {...data} onComplete={() => {}} />);
   fireEvent.keyDown(screen.getByRole("slider"), { key: "End" });
   expect(screen.getAllByText("Bear", { exact: true })).toHaveLength(4);
+  fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowLeft" });
+  expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "3 bears and 1 rabbit");
   fireEvent.keyDown(screen.getByRole("slider"), { key: "Home" });
   expect(screen.queryByText("Bear", { exact: true })).not.toBeInTheDocument();
   expect(screen.getAllByText("Rabbit", { exact: true })).toHaveLength(4);
@@ -37,7 +41,10 @@ it("correct forecasts advance directly without a random-play step", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: String(expectedWins(machine)) } });
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(onComplete).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: idx === 0 ? /Next machine/ : /Finish/ }));
+    const advanceButton = screen.getByRole("button", { name: idx === 0 ? /Next machine/ : /Finish/ });
+    expect(advanceButton).toHaveFocus();
+    fireEvent.click(advanceButton);
+    if (idx === 0) expect(screen.getByRole("textbox")).toHaveFocus();
   }
   expect(onComplete).toHaveBeenCalledTimes(1);
 });

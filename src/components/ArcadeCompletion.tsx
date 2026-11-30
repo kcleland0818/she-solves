@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import LucySpeech from "./LucySpeech";
 import SkillStamp from "./SkillStamp";
@@ -9,15 +10,21 @@ interface Props { onRestart: () => void; onReplayScene?: (s: ReplayScene) => voi
 const skills: { emoji: string; title: string; desc: string; scene: ReplayScene }[] = [
   { emoji: "🎡", title: "Probability of a Single Event", desc: "You can write the chance of something as a fraction and simplify it.", scene: "scene1" },
   { emoji: "👜", title: "Comparing Likelihood", desc: "You can tell impossible from certain, and pick the better chance.", scene: "scene2" },
-  { emoji: "🕹️", title: "Predicting With Probability", desc: "You can forecast results and compare them with what really happens.", scene: "scene3" },
+  { emoji: "🕹️", title: "Predicting With Probability", desc: "You can use chance and the number of plays to forecast results.", scene: "scene3" },
 ];
 
 const ArcadeCompletion = ({ onRestart, onReplayScene, onPractice }: Props) => {
   const rounds = getPracticeRounds("arcade");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   return (
-    <main className="flex flex-col items-center gap-3 animate-fade-in max-w-lg mx-auto text-center">
+    <section aria-label="Arcade completion" className="flex flex-col items-center gap-3 animate-fade-in max-w-lg mx-auto text-center">
       <div className="text-5xl" aria-hidden="true">🎉🎟️🏆🎡🎉</div>
-      <h2 className="text-3xl font-bold text-arcade-neon">Jackpot, Booth Boss!</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="text-3xl font-bold text-arcade-neon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Jackpot, Booth Boss!</h2>
       <LucySpeech text="You ran the whole booth! Chance used to feel like pure luck — now you can measure it, compare it, and predict with it. Look what you won:" />
       <div className="flex flex-wrap justify-center gap-2">
         {skills.map((s) => <SkillStamp key={s.title} label={s.title} />)}
@@ -46,7 +53,7 @@ const ArcadeCompletion = ({ onRestart, onReplayScene, onPractice }: Props) => {
         </div>
       )}
       <Button onClick={onRestart} variant="outline" className="hover-scale">Back to Town <span aria-hidden="true">🗺️</span></Button>
-    </main>
+    </section>
   );
 };
 export default ArcadeCompletion;

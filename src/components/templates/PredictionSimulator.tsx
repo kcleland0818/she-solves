@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
@@ -36,11 +36,19 @@ const PredictionSimulator = ({ machines, heading, intro, discoveryIntro = "Let's
   const [guess, setGuess] = useState("");
   const [predicted, setPredicted] = useState(false);
   const [feedback, setFeedback] = useState(intro);
+  const forecastRef = useRef<HTMLInputElement>(null);
+  const advanceRef = useRef<HTMLButtonElement>(null);
   const m = machines[idx];
   const total = m.items.reduce((n, i) => n + i.count, 0);
   const targetCount = m.items.find((i) => i.name === m.target)?.count ?? 0;
   const expected = expectedWins(m);
   const last = idx === machines.length - 1;
+
+  useEffect(() => {
+    if (phase !== "challenge") return;
+    if (predicted) advanceRef.current?.focus();
+    else forecastRef.current?.focus();
+  }, [phase, idx, predicted]);
 
   if (phase === "explore") return (
     <section className="flex w-full max-w-lg mx-auto flex-col gap-4" aria-label={heading}>
@@ -57,13 +65,25 @@ const PredictionSimulator = ({ machines, heading, intro, discoveryIntro = "Let's
         </ul>
         <div className="w-full space-y-3">
           <label id="practice-bears-label" htmlFor="practice-bears" className="block text-sm font-medium text-card-foreground">Bears: {bears} · Rabbits: {4 - bears}</label>
+          <p id="practice-bears-help" className="text-xs text-muted-foreground">Drag the slider, or focus it and use the arrow keys, to change the number of bears.</p>
           <div className="flex min-h-11 items-center">
-            <Slider id="practice-bears" aria-labelledby="practice-bears-label" aria-valuetext={`${bears} bears and ${4 - bears} rabbits`} value={[bears]} min={0} max={4} step={1} onValueChange={([value]) => setBears(value)} />
+            <Slider
+              id="practice-bears"
+              aria-labelledby="practice-bears-label"
+              aria-describedby="practice-bears-help"
+              aria-valuetext={`${bears} ${bears === 1 ? "bear" : "bears"} and ${4 - bears} ${4 - bears === 1 ? "rabbit" : "rabbits"}`}
+              className="[&_[role=slider]]:h-11 [&_[role=slider]]:w-11"
+              value={[bears]}
+              min={0}
+              max={4}
+              step={1}
+              onValueChange={([value]) => setBears(value)}
+            />
           </div>
         </div>
         <p className="text-center text-sm text-card-foreground" role="status">Chance of a bear: <strong>{bears}/4</strong>. {bears === 0 ? "No bears means no chance of grabbing one." : bears === 4 ? "Every plushie is a bear, so a bear is certain." : `${bears} of the 4 equally likely plushies are bears.`}</p>
       </div>
-      <p className="text-center text-sm text-foreground">A forecast uses <strong>chance × number of plays</strong>. With this machine, {bears}/4 × 8 plays = about <strong>{bears * 2} bears</strong>. Your actual wins may be different.</p>
+      <p className="text-center text-sm text-foreground">A forecast uses <strong>chance × number of plays</strong>. With this machine, {bears}/4 × 8 plays = about <strong>{bears * 2} bears</strong>. A forecast is an estimate, not a guarantee.</p>
       <Button className="min-h-11 mx-auto" onClick={() => { setPhase("challenge"); setFeedback(intro); }}>Try the Challenge! <span aria-hidden="true">→</span></Button>
     </section>
   );
@@ -104,7 +124,7 @@ const PredictionSimulator = ({ machines, heading, intro, discoveryIntro = "Let's
           <label htmlFor="forecast" className="text-sm font-medium text-card-foreground text-center">
             If you play {m.plays} times, about how many {plural(m.target)} should you expect to win?
           </label>
-          <Input id="forecast" inputMode="numeric" className="w-24 text-center min-h-11" value={guess} onChange={(e) => setGuess(e.target.value)} />
+          <Input ref={forecastRef} id="forecast" inputMode="numeric" className="w-24 text-center min-h-11" value={guess} onChange={(e) => setGuess(e.target.value)} />
           <Button type="submit" className="min-h-11" disabled={!guess}>Check</Button>
         </form>
       ) : (
@@ -113,7 +133,7 @@ const PredictionSimulator = ({ machines, heading, intro, discoveryIntro = "Let's
             <div className="bg-card border border-border rounded-xl p-3"><dt className="text-xs text-muted-foreground">Expected</dt><dd className="text-2xl font-bold text-card-foreground">{expected}</dd></div>
           </dl>
           <SkillStamp label={skillLabel} />
-          <Button className="min-h-11" onClick={advance}>{last ? nextLabel : "Next machine →"}</Button>
+          <Button ref={advanceRef} className="min-h-11" onClick={advance}>{last ? nextLabel : "Next machine →"}</Button>
         </div>
       )}
     </section>

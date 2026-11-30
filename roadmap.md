@@ -9,3 +9,5 @@
 - [x] Verify exploration, question progression, keyboard access, and phone readability.
 - [x] Remove claw-machine random play while retaining adjustable discovery and direct forecast completion.
 - [x] Verify both forecasts, discovery, and accessible layouts without a play step.
+- [x] Test claw-machine discovery and forecasts with mobile and keyboard-only flows.
+- [x] Fix focus, touch-target, contrast, instructions, pluralization, and wrap-up landmark issues; rerun focused checks.
