@@ -84,6 +84,11 @@ async function bruteForceGroup(page: any) {
 /** Walk the lesson forward as far as possible; returns false when stuck. */
 async function advance(page: any, tries: number) {
   for (let i = 0; i < tries; i++) {
+    const challenge = page.getByRole("button", { name: /try.*challenge/i }).first();
+    if (await isVisible(challenge)) {
+      await challenge.click();
+      await page.waitForTimeout(250);
+    }
     const next = page.getByRole("button", { name: NEXT_RE }).first();
     if (await isVisible(next)) {
       await next.click().catch(() => {});
@@ -149,6 +154,12 @@ async function auditShop(page: any, shopName: string, slug: string) {
   // Advance to scene 3
   await advance(page, 16);
   await runAxe(page, `${slug}-5-scene3`);
+  const discoveryChallenge = page.getByRole("button", { name: /try.*challenge/i }).first();
+  if (await isVisible(discoveryChallenge)) {
+    await discoveryChallenge.click();
+    await page.waitForTimeout(300);
+    await runAxe(page, `${slug}-5b-scene3-challenge`);
+  }
 }
 
 test("a11y audit: smoothie shop", async ({ page }) => {

@@ -4,3 +4,4 @@
 - Prize-bag exploration draws with replacement in the shared InteractivePrizeBag; returning tokens keeps lesson and practice probabilities unchanged, and draws never count as solved answers.
 - Draw animations in shared components run as a JS phase sequence gated on `useMotionReduced` (src/hooks) so reduced-motion students get the result instantly; keyframes live in `src/index.css`.
 - Coin exploration is enabled by lesson event data and isolated in `InteractiveCoin`; flips never submit answers or advance lesson progress.
+- `PredictionSimulator` starts with a separate adjustable discovery machine; exploration resets its draw totals when contents change and never completes forecast activities.
