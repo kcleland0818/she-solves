@@ -6,7 +6,7 @@ import { celebratoryOpener, skillBeat } from "@/lib/celebrate";
 import type { BagProblem, Likelihood } from "@/content/generators/probability";
 import { cn } from "@/lib/utils";
 
-export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string }
+export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string; explanation: string }
 
 const SCALE: { id: Likelihood; label: string }[] = [
   { id: "impossible", label: "Impossible" },
@@ -40,6 +40,15 @@ export const BagView = ({ label, prizes, total, prizeName }: { label: string; pr
   </div>
 );
 
+const bagExplanation = (problem: BagProblem) => {
+  const [a, b] = problem.bags;
+  const commonTotal = a.total * b.total;
+  const aScaled = a.prizes * b.total;
+  const bScaled = b.prizes * a.total;
+  const winner = problem.bags[problem.answer];
+  return `${a.label} offers ${a.prizes}/${a.total}, which equals ${aScaled}/${commonTotal}. ${b.label} offers ${b.prizes}/${b.total}, which equals ${bScaled}/${commonTotal}. Since ${winner === a ? aScaled : bScaled} is greater than ${winner === a ? bScaled : aScaled}, ${winner.label} gives the better chance.`;
+};
+
 const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLabel = "Next Scene →", onComplete, onSolved }: Props) => {
   const items = [...events.map((e) => ({ kind: "event" as const, e })), ...bags.map((b) => ({ kind: "bag" as const, b }))];
   const [idx, setIdx] = useState(0);
@@ -52,16 +61,15 @@ const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLa
     if (item.kind !== "event" || solved) return;
     if (choice === item.e.answer) {
       setSolved(true); onSolved?.();
-      setFeedback(`${celebratoryOpener("arcade")} That's ${SCALE.find((s) => s.id === choice)!.label.toLowerCase()}.`);
-    } else setFeedback(item.e.hint);
+      setFeedback(`${celebratoryOpener("arcade")} That's ${SCALE.find((s) => s.id === choice)!.label.toLowerCase()}. ${item.e.explanation}`);
+    } else setFeedback(`Not quite. ${item.e.hint} ${item.e.explanation}`);
   };
   const answerBag = (choice: 0 | 1) => {
     if (item.kind !== "bag" || solved) return;
-    const [a, b] = item.b.bags;
     if (choice === item.b.answer) {
       setSolved(true); onSolved?.();
-      setFeedback(`${celebratoryOpener("arcade")} ${a.label} is ${a.prizes}/${a.total} and ${b.label} is ${b.prizes}/${b.total}. ${skillBeat(skillLabel)}`);
-    } else setFeedback(`Hmm — more ${item.b.prizeName} doesn't always mean a better chance. Compare prizes out of the total in each bag.`);
+      setFeedback(`${celebratoryOpener("arcade")} ${bagExplanation(item.b)} ${skillBeat(skillLabel)}`);
+    } else setFeedback(`Not quite. Compare the prizes with each bag's total, not just which bag has more prizes. ${bagExplanation(item.b)}`);
   };
   const advance = () => {
     if (last) return onComplete();

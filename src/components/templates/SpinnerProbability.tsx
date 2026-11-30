@@ -104,15 +104,16 @@ const SpinnerProbability = ({ problems, heading, intro, skillLabel, nextLabel = 
     const n = Number(num), d = Number(den);
     // Accept any equivalent fraction (e.g. 2/8 or 1/4) — cross-multiply to compare.
     const equivalent = d > 0 && n * total === count * d;
+    const explanation = `There are ${count} ${p.target} sections out of ${total} equal sections, so the probability is ${count}/${total}${count !== sn || total !== sd ? ` = ${sn}/${sd}` : ""}.`;
     if (equivalent) {
       setStep("done"); onSolved?.();
-      setFeedback(n === sn && d === sd
-        ? `${celebratoryOpener("arcade")} ${sn}/${sd} is exactly right. ${skillBeat(skillLabel)}`
-        : `${celebratoryOpener("arcade")} ${n}/${d} is the same chance as ${sn}/${sd}. ${skillBeat(skillLabel)}`);
+      setFeedback(`${celebratoryOpener("arcade")} ${explanation} ${skillBeat(skillLabel)}`);
+    } else if (d <= 0) {
+      setFeedback(`Not quite. The bottom number must be greater than zero because it counts all ${total} equal sections. ${explanation}`);
     } else if (d !== total) {
-      setFeedback(`Close! The bottom number is how many equal sections there are in total. Count them all.`);
+      setFeedback(`Not quite. The bottom number counts every equal section, so it should be ${total}. The top number counts only the ${p.target} sections. ${explanation}`);
     } else {
-      setFeedback(`Almost — the top number is how many sections are ${p.target}. Count just those.`);
+      setFeedback(`Not quite. Your bottom number correctly counts all ${total} sections, but the top number should count only the ${p.target} sections. ${explanation}`);
     }
   };
 

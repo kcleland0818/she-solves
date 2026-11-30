@@ -51,11 +51,12 @@ const PredictionSimulator = ({ machines, heading, intro, skillLabel, nextLabel =
   const last = idx === machines.length - 1;
 
   const check = () => {
+    const explanation = `The machine has ${targetCount} ${targetCount === 1 ? m.target : plural(m.target)} out of ${total} plushies, so each play has a ${targetCount}/${total} chance of winning one. Multiply that chance by ${m.plays} plays: ${targetCount}/${total} × ${m.plays} = ${expected}.`;
     if (Number(guess) === expected) {
       setPredicted(true);
-      setFeedback(`${celebratoryOpener("arcade")} ${targetCount} of ${total} is ${targetCount}/${total}, and ${targetCount}/${total} of ${m.plays} plays is ${expected}. Let's play and see what really happens!`);
+      setFeedback(`${celebratoryOpener("arcade")} ${explanation} Your prediction of ${expected} is right. Let's play and see what really happens!`);
     } else {
-      setFeedback(`Think of it this way: ${targetCount} out of every ${total} grabs is a ${m.target}. How many groups of ${total} fit into ${m.plays} plays?`);
+      setFeedback(`Not quite. ${explanation} The best prediction is ${expected}.`);
     }
   };
   const run = () => {
