@@ -10,6 +10,9 @@ import bookstoreLesson from "@/content/lessons/bookstore.json";
 import arcadeLesson from "@/content/lessons/arcade.json";
 import type { Lesson } from "@/content/lessons/types";
 import { isShopCompleted } from "@/lib/progress";
+import WorldSwitcher from "@/components/WorldSwitcher";
+import GreenhouseTrail from "@/components/GreenhouseTrail";
+import { getStoredWorld, setStoredWorld, type World } from "@/lib/world";
 
 type Shop = "smoothie" | "bakery" | "bookstore" | "arcade";
 
@@ -79,6 +82,9 @@ const saveScreen = (screen: Screen) => {
 
 const Index = () => {
   const [screen, setScreen] = useState<Screen>(getInitialScreen);
+  const [world, setWorld] = useState<World>(getStoredWorld);
+  const changeWorld = (w: World) => { setWorld(w); setStoredWorld(w); };
+  const switcher = <WorldSwitcher world={world} onChange={changeWorld} />;
 
   useEffect(() => {
     saveScreen(screen);
@@ -99,10 +105,20 @@ const Index = () => {
     setScreen((s) => (s.kind === "shop" ? { ...s, stage } : s));
   }, []);
 
+  if (world === "greenhouse") {
+    return (
+      <>
+        <GreenhouseTrail topSlot={switcher} />
+        <ThemeSwitcher />
+        <OfflineIndicator />
+      </>
+    );
+  }
+
   if (screen.kind === "town") {
     return (
       <>
-        <TownMap onEnterShop={enterShop} />
+        <TownMap onEnterShop={enterShop} topSlot={switcher} />
         <ThemeSwitcher />
         <OfflineIndicator />
         <ReloadDebugButton />

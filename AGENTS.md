@@ -5,3 +5,5 @@
 - Draw animations in shared components run as a JS phase sequence gated on `useMotionReduced` (src/hooks) so reduced-motion students get the result instantly; keyframes live in `src/index.css`.
 - Coin exploration is enabled by lesson event data and isolated in `InteractiveCoin`; flips never submit answers or advance lesson progress.
 - `PredictionSimulator` isolates adjustable discovery from forecast completion; correct forecasts advance directly, with no simulation state or random-outcome calculation.
+- The Alchemist's Greenhouse (algebra world) keeps its own station list (`src/content/greenhouse`) and progress (`src/lib/greenhouseProgress.ts`), separate from Town progress; its stations unlock strictly in order because algebra builds on prior skills.
+- The chosen world lives in `src/lib/world.ts` (localStorage) and the switcher is passed into each world's header via `topSlot`, so it sits in the header without overlapping layouts.

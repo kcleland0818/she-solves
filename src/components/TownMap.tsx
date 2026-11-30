@@ -83,9 +83,10 @@ const shops: Shop[] = [
 
 interface TownMapProps {
   onEnterShop: (shopId: string) => void;
+  topSlot?: React.ReactNode;
 }
 
-const TownMap = ({ onEnterShop }: TownMapProps) => {
+const TownMap = ({ onEnterShop, topSlot }: TownMapProps) => {
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
   const isMobile = useIsMobile();
   // Read once on mount; selection/dialog cycles will re-render but completion
@@ -111,6 +112,7 @@ const TownMap = ({ onEnterShop }: TownMapProps) => {
 
       {/* Header */}
       <header className="relative z-10 shrink-0 pt-2 pb-1.5 md:pt-4 md:pb-2 px-3 md:px-4">
+        {topSlot}
         <div className="text-center leading-tight">
           <h1 className="text-xl md:text-4xl font-extrabold text-slate-900 dark:text-foreground drop-shadow-sm">
             <span aria-hidden="true">📍 </span>SheSolves City
