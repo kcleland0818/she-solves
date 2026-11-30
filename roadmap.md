@@ -7,3 +7,5 @@
 - [x] Fix colored prize-bag tokens so their appearance matches the question and remains accessible.
 - [x] Add guided claw-machine discovery before forecast questions.
 - [x] Verify exploration, question progression, keyboard access, and phone readability.
+- [x] Remove claw-machine random play while retaining adjustable discovery and direct forecast completion.
+- [x] Verify both forecasts, discovery, and accessible layouts without a play step.

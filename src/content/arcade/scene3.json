@@ -1,10 +1,10 @@
 {
   "heading": "🕹️ Claw Machine Forecast",
-  "discoveryIntro": "Let's explore before making a forecast! This practice machine has four plushies, and each one is equally likely to be grabbed. Change the number of bears to discover how the chance changes. After each grab, we put the plushie back so the chance stays the same.",
+  "discoveryIntro": "Let's explore before making a forecast! This practice machine has four plushies, and each one is equally likely. Change the number of bears to discover how the chance changes. What happens to the chance when you add more bears?",
   "intro": "Now try a new machine! Count the plushies you want and divide by all the plushies to find your chance. Multiply that chance by the number of plays to make a forecast. It's an estimate, not a guarantee. We return each plushie after every play.",
   "skillLabel": "Predicting With Probability",
   "machines": [
-    { "items": [{ "emoji": "🦄", "name": "unicorn", "count": 1 }, { "emoji": "🐻", "name": "bear", "count": 3 }], "target": "unicorn", "plays": 20, "seed": 11 },
-    { "items": [{ "emoji": "🐙", "name": "octopus", "count": 2 }, { "emoji": "🐸", "name": "frog", "count": 5 }, { "emoji": "🐱", "name": "cat", "count": 3 }], "target": "octopus", "plays": 30, "seed": 23 }
+    { "items": [{ "emoji": "🦄", "name": "unicorn", "count": 1 }, { "emoji": "🐻", "name": "bear", "count": 3 }], "target": "unicorn", "plays": 20 },
+    { "items": [{ "emoji": "🐙", "name": "octopus", "count": 2 }, { "emoji": "🐸", "name": "frog", "count": 5 }, { "emoji": "🐱", "name": "cat", "count": 3 }], "target": "octopus", "plays": 30 }
   ]
 }
