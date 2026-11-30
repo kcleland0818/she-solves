@@ -2,7 +2,7 @@
 export type World = "town" | "greenhouse";
 export const WORLDS: World[] = ["town", "greenhouse"];
 export const WORLD_LABELS: Record<World, string> = {
-  town: "SheSolves Town",
+  town: "🏙️\nSheSolves City",
   greenhouse: "The Alchemist's Greenhouse",
 };
 const KEY = "shesolves:world";
