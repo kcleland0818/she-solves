@@ -5,8 +5,9 @@ import SkillStamp from "@/components/SkillStamp";
 import { celebratoryOpener, skillBeat } from "@/lib/celebrate";
 import type { BagProblem, Likelihood } from "@/content/generators/probability";
 import { cn } from "@/lib/utils";
+import InteractivePrizeBag, { type DrawableBag } from "@/components/InteractivePrizeBag";
 
-export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string; explanation: string }
+export interface LikelihoodEvent { text: string; answer: Likelihood; hint: string; explanation: string; drawBag?: DrawableBag }
 
 const SCALE: { id: Likelihood; label: string }[] = [
   { id: "impossible", label: "Impossible" },
@@ -26,19 +27,6 @@ interface Props {
   onComplete: () => void;
   onSolved?: () => void;
 }
-
-export const BagView = ({ label, prizes, total, prizeName }: { label: string; prizes: number; total: number; prizeName: string }) => (
-  <div className="flex flex-col items-center gap-1">
-    <div className="text-3xl" aria-hidden="true">👜</div>
-    <div className="font-semibold text-sm text-card-foreground">{label}</div>
-    <div className="flex flex-wrap justify-center gap-1 max-w-[9rem]" role="img" aria-label={`${prizes} ${prizeName} out of ${total} tokens`}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cn("w-4 h-4 rounded-full border border-border", i < prizes ? "bg-arcade-gold" : "bg-muted")} />
-      ))}
-    </div>
-    <div className="text-xs text-muted-foreground">{prizes} of {total} are {prizeName}</div>
-  </div>
-);
 
 const bagExplanation = (problem: BagProblem) => {
   const [a, b] = problem.bags;
@@ -86,6 +74,7 @@ const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLa
         {item.kind === "event" ? (
           <>
             <p className="text-center font-medium text-card-foreground">{item.e.text}</p>
+            {item.e.drawBag && <InteractivePrizeBag key={`event-${idx}`} bag={item.e.drawBag} />}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-label="Likelihood scale">
               {SCALE.map((s) => (
                 <Button key={s.id} variant={solved && s.id === item.e.answer ? "default" : "outline"} className="min-h-11 text-xs px-2 whitespace-normal" onClick={() => answerEvent(s.id)}>
@@ -99,16 +88,16 @@ const LikelihoodScale = ({ events = [], bags, heading, intro, skillLabel, nextLa
             <p className="text-center font-medium text-card-foreground">Which bag gives you the best chance of pulling out {item.b.prizeName}?</p>
             <div className="grid grid-cols-2 gap-3">
               {item.b.bags.map((bag, i) => (
-                <button
-                  key={bag.label}
-                  type="button"
-                  onClick={() => answerBag(i as 0 | 1)}
-                  aria-label={`Choose ${bag.label}: ${bag.prizes} of ${bag.total} are ${item.b.prizeName}`}
-                  className={cn("rounded-xl border-2 p-3 min-h-11 bg-background hover:border-arcade-neon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    solved && i === item.b.answer ? "border-arcade-neon" : "border-border")}
-                >
-                  <BagView {...bag} prizeName={item.b.prizeName} />
-                </button>
+                <div key={`${idx}-${bag.label}`} className="flex min-w-0 flex-col gap-2">
+                  <InteractivePrizeBag bag={{ ...bag, prizeName: item.b.prizeName }} />
+                  <Button
+                    variant={solved && i === item.b.answer ? "default" : "outline"}
+                    onClick={() => answerBag(i as 0 | 1)}
+                    disabled={solved}
+                    aria-label={`Choose ${bag.label}: ${bag.prizes} of ${bag.total} are ${item.b.prizeName}`}
+                    className={cn("min-h-11 h-auto whitespace-normal px-2", solved && i === item.b.answer && "ring-2 ring-ring")}
+                  >Choose {bag.label}</Button>
+                </div>
               ))}
             </div>
           </>

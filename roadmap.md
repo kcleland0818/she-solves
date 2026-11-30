@@ -1,3 +1,5 @@
 - [x] Add offline-ready generated ratio and inequality practice with fresh-challenge controls.
 - [x] Connect both wrap-up screens and count solved practice challenges.
 - [x] Verify generation, answer counting, and both practice flows.
+- [x] Add accessible hands-on token draws to arcade prize-bag lessons and practice.
+- [x] Verify drawing, retries, progression, and phone layout.
