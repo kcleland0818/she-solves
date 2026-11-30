@@ -107,6 +107,51 @@ const InvalidLessonView = ({
   </div>
 );
 
+const LEAVE_SHOP_COPY: Record<RunnerStage["kind"], string> = {
+  welcome:
+    "You haven't started this shop yet. You can open it again anytime from the map.",
+  activity:
+    "Your progress on this scene won't be saved. You can come back and start the shop again anytime.",
+  practice:
+    "Your practice rounds are saved. You can come back and practice again anytime.",
+  complete:
+    "Your progress is saved. You can come back and start the shop again anytime.",
+};
+
+const ExitToMapButton = ({
+  stageKind,
+  onExit,
+}: {
+  stageKind: RunnerStage["kind"];
+  onExit: () => void;
+}) => (
+  <AlertDialog>
+    <AlertDialogTrigger asChild>
+      <Button
+        type="button"
+        variant="ghost"
+        className="shrink-0 text-xs min-h-11 min-w-11 px-3 gap-1"
+        aria-label="Leave shop and return to town map"
+      >
+        <Map className="w-4 h-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Map</span>
+      </Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Leave this shop?</AlertDialogTitle>
+        <AlertDialogDescription>
+          {LEAVE_SHOP_COPY[stageKind]}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>Keep going</AlertDialogCancel>
+        <AlertDialogAction onClick={onExit}>Back to map</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+);
+
 const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRunnerProps) => {
   const validation = useMemo(() => validateLesson(lesson), [lesson]);
 
@@ -138,6 +183,9 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
 
   const isWelcome = stage.kind === "welcome";
   const showProgress = stage.kind === "activity";
+  // Wrap-up screens already carry their own "Back to Town" button, so the
+  // persistent exit only needs to cover the stages that don't.
+  const showExit = stage.kind !== "complete";
   const bg = isWelcome ? lesson.bgClass : "bg-background";
 
   const advance = () => {
@@ -248,42 +296,21 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
         aria-label={`${lesson.shopName} activity`}
       >
         <h1 className="sr-only">{lesson.shopName}</h1>
-        {showProgress && (
+        {showExit && (
           <div className="mb-4 flex items-center gap-3">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="shrink-0 text-xs h-8 px-2 gap-1"
-                  aria-label="Leave shop and return to town map"
-                >
-                  <Map className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Map</span>
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Leave this shop?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Your progress on this scene won't be saved. You can come back and start the shop again anytime.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep going</AlertDialogCancel>
-                  <AlertDialogAction onClick={onExit}>Back to map</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            <div className="flex-1">
-              <ProgressBar
-                currentScene={stage.kind === "activity" ? stage.idx : 0}
-                totalScenes={lesson.activities.length}
-                labels={lesson.progressLabels}
-              />
-            </div>
-            <div className="shrink-0 w-8 sm:w-[60px]" aria-hidden="true" />
+            <ExitToMapButton stageKind={stage.kind} onExit={onExit} />
+            {showProgress && (
+              <>
+                <div className="flex-1">
+                  <ProgressBar
+                    currentScene={stage.kind === "activity" ? stage.idx : 0}
+                    totalScenes={lesson.activities.length}
+                    labels={lesson.progressLabels}
+                  />
+                </div>
+                <div className="shrink-0 w-8 sm:w-[60px]" aria-hidden="true" />
+              </>
+            )}
           </div>
         )}
 

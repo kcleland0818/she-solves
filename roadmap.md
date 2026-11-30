@@ -10,4 +10,4 @@
 - [x] Remove claw-machine random play while retaining adjustable discovery and direct forecast completion.
 - [x] Verify both forecasts, discovery, and accessible layouts without a play step.
 - [x] Test claw-machine discovery and forecasts with mobile and keyboard-only flows.
-- [x] Fix focus, touch-target, contrast, instructions, pluralization, and wrap-up landmark issues; rerun focused checks.
+- [x] Fix focus, touch-target, contrast, instructions, pluralization, and wrap-up landmark issues; rerun focused checks.- [x] Restore a map exit on shop intro and practice screens so learners can leave any shop.
