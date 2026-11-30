@@ -282,3 +282,62 @@
   stroke: hsl(var(--ring));
   stroke-width: 2.5;
 }
+
+/* ============ Prize-bag draw animation (InteractivePrizeBag) ============
+   All of these are neutralised by the reduce-motion rules above, and the
+   component also skips the whole sequence when motion is reduced. */
+@keyframes bag-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.bag-bob { animation: bag-bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes bag-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  12% { transform: translateX(-4px) rotate(-6deg); }
+  28% { transform: translateX(4px) rotate(5deg); }
+  44% { transform: translateX(-3px) rotate(-4deg); }
+  62% { transform: translateX(3px) rotate(3deg); }
+  80% { transform: translateX(-2px) rotate(-2deg); }
+}
+.bag-shake { animation: bag-shake 0.62s ease-in-out; transform-origin: 50% 92%; }
+
+@keyframes rim-flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.rim-flash { animation: rim-flash 0.62s ease-in-out infinite; }
+
+@keyframes star-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+.star-pulse { animation: star-pulse 0.62s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes token-rise {
+  0% { opacity: 0; transform: translateY(36px) scale(0.35); }
+  45% { opacity: 1; transform: translateY(-14px) scale(1.18); }
+  70% { transform: translateY(4px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.token-rise { animation: token-rise 0.84s cubic-bezier(0.22, 0.9, 0.32, 1.15) both; }
+
+@keyframes sparkle-out {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx, 0), var(--sy, 0)) scale(1.1); }
+}
+.sparkle-out { animation: sparkle-out 0.72s ease-out both; }
+
+@keyframes prize-halo {
+  0% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 0.9; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+.prize-halo { animation: prize-halo 0.8s ease-out both; }
+
+@keyframes token-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+}
+.token-pop { animation: token-pop 0.5s ease-out; }
