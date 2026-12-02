@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock, CheckCircle2, ArrowLeft, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import greenhouseMapBg from "@/assets/greenhouse-map-bg.jpg";
 import { STATIONS, getStation, type StationId } from "@/content/greenhouse/stations";
 import { getCompletedStations, isStationUnlocked } from "@/lib/greenhouseProgress";
@@ -44,13 +45,13 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
               <Sparkles className="w-4 h-4" aria-hidden="true" />
               Coming soon — Rowan is preparing the scales.
             </p>
-            <button
+            <Button
               type="button"
               onClick={() => { returnFocus.current = s.id; setOpenStation(null); }}
               className="mt-6 min-h-[44px] px-5 rounded-full bg-primary text-primary-foreground font-bold inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to the garden map
-            </button>
+            </Button>
           </section>
         </div>
       </main>
@@ -58,7 +59,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
   }
 
   return (
-    <main className="h-[100dvh] flex flex-col overflow-hidden bg-background text-foreground">
+    <main className="h-[100dvh] flex flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground">
       <a
         href="#greenhouse-stations"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
@@ -76,14 +77,17 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
         </p>
       </header>
 
-      <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-1 md:p-2">
+      <div className="relative flex-1 min-h-[200px] w-full flex items-center justify-center [container-type:size]">
         <div
-          className="relative z-10 w-full h-full overflow-hidden rounded-xl md:rounded-2xl shadow-xl border-2 md:border-4 border-card/70 bg-center bg-no-repeat bg-cover"
-          style={{ backgroundImage: `url(${greenhouseMapBg})` }}
+          className="relative aspect-[1920/1088] shrink-0 [width:min(100cqw,calc(100cqh*1920/1088))]"
         >
-          <span className="sr-only">
-            An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path.
-          </span>
+          <img
+            src={greenhouseMapBg}
+            width={1920}
+            height={1088}
+            className="block h-auto w-full"
+            alt="An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path."
+          />
           <nav id="greenhouse-stations" aria-label="Greenhouse station locations">
             <ol className="contents">
               {STATIONS.map((s, i) => {
@@ -95,7 +99,8 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
 
                 return (
                   <li key={s.id} className="contents">
-                    <button
+                    <Button
+                      variant="ghost"
                       id={`station-${s.id}`}
                       type="button"
                       aria-label={`Station ${i + 1}: ${s.title}. ${s.topic}. ${status}`}
@@ -107,7 +112,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
                           setLockedNote(`${s.title} is still sealed. Finish ${prereq} to open it.`);
                         }
                       }}
-                      className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="absolute z-10 h-auto p-0 -translate-x-1/2 -translate-y-1/2 rounded-full hover:bg-transparent focus:outline-none focus-visible:ring-4 focus-visible:ring-ring focus-visible:ring-offset-2"
                       style={{ top: position.top, left: position.left }}
                     >
                       <span className={`relative flex flex-col items-center ${unlocked && !done ? "motion-safe:animate-[bounce_3s_ease-in-out_infinite]" : ""}`}>
@@ -134,7 +139,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
                           {position.shortTitle}
                         </span>
                       </span>
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
