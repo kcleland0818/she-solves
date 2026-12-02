@@ -76,18 +76,10 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
         </p>
       </header>
 
-      <div
-        className="relative flex-1 min-h-0 w-full flex items-center justify-center p-1 md:p-2 bg-cover bg-center"
-        style={{ backgroundImage: `url(${greenhouseMapBg})` }}
-      >
-        <div className="absolute inset-0 bg-background/55 backdrop-blur-xl" aria-hidden="true" />
+      <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-1 md:p-2">
         <div
-          className="relative z-10 overflow-hidden rounded-xl md:rounded-2xl shadow-xl border-2 md:border-4 border-card/70 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${greenhouseMapBg})`,
-            aspectRatio: "1920 / 1088",
-            width: "min(100%, calc((100dvh - 10rem) * 1920 / 1088))",
-          }}
+          className="relative z-10 w-full h-full overflow-hidden rounded-xl md:rounded-2xl shadow-xl border-2 md:border-4 border-card/70 bg-center bg-no-repeat bg-cover"
+          style={{ backgroundImage: `url(${greenhouseMapBg})` }}
         >
           <span className="sr-only">
             An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path.
