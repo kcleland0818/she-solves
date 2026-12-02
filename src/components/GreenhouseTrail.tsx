@@ -59,7 +59,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
   }
 
   return (
-    <main className="h-[100dvh] flex flex-col overflow-x-hidden overflow-y-auto bg-background text-foreground">
+    <main className="min-h-[100dvh] flex flex-col overflow-x-hidden bg-background text-foreground">
       <a
         href="#greenhouse-stations"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
@@ -77,9 +77,9 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
         </p>
       </header>
 
-      <div className="relative flex-1 min-h-[200px] w-full flex items-center justify-center [container-type:size]">
+      <div className="relative flex-1 w-full flex items-center justify-center">
         <div
-          className="relative aspect-[1920/1088] shrink-0 [width:min(100cqw,calc(100cqh*1920/1088))]"
+          className="relative w-full aspect-[1920/1088] shrink-0"
         >
           <img
             src={greenhouseMapBg}
