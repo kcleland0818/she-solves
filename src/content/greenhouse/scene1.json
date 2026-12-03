@@ -1,0 +1,9 @@
+{
+  "heading": "⚖️ Make the Pans Match",
+  "intro": "Welcome to my apothecary! A balanced scale tells us something useful: both pans hold the same amount. The left pan has 6 weights. Build the same amount on the right. Tap weights to add them, and tap them on the pan to take them back.",
+  "success": "This is what ‘equal’ means: different weights can still make the same total.",
+  "skillLabel": "Equality as Balance",
+  "target": 6,
+  "weights": [1, 2, 4, 5],
+  "nextLabel": "Meet the mystery jar →"
+}

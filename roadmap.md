@@ -13,3 +13,4 @@
 - [x] Fix focus, touch-target, contrast, instructions, pluralization, and wrap-up landmark issues; rerun focused checks.- [x] Restore a map exit on shop intro and practice screens so learners can leave any shop.
 - [x] Remove Greenhouse map cropping and verify desktop/mobile station access.
 - [x] Restore full-width Greenhouse artwork on desktop and compact the mobile world switcher; verify access and accessibility.
+- [x] Build the Balanced Apothecary lesson with Rowan, three concrete-to-symbol activities, generated practice, and Station 2 unlocking.

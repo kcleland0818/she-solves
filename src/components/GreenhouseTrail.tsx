@@ -3,7 +3,10 @@ import { Lock, CheckCircle2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import greenhouseMapBg from "@/assets/greenhouse-map-bg.jpg";
 import { STATIONS, getStation, type StationId } from "@/content/greenhouse/stations";
-import { getCompletedStations, isStationUnlocked } from "@/lib/greenhouseProgress";
+import { getCompletedStations, isStationUnlocked, markStationComplete } from "@/lib/greenhouseProgress";
+import LessonRunner from "@/components/LessonRunner";
+import apothecaryLesson from "@/content/lessons/apothecary.json";
+import type { Lesson } from "@/content/lessons/types";
 
 interface Props {
   topSlot?: ReactNode;
@@ -18,7 +21,7 @@ const MAP_POSITIONS: Record<StationId, { top: string; left: string; shortTitle: 
 };
 
 const GreenhouseTrail = ({ topSlot }: Props) => {
-  const [completed] = useState(() => getCompletedStations());
+  const [completed, setCompleted] = useState(() => getCompletedStations());
   const [openStation, setOpenStation] = useState<StationId | null>(null);
   const [lockedNote, setLockedNote] = useState<string>("");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -30,6 +33,24 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
       document.getElementById(`station-${returnFocus.current}`)?.focus();
     }
   }, [openStation]);
+
+  if (openStation === "apothecary") {
+    return (
+      <LessonRunner
+        lesson={apothecaryLesson as Lesson}
+        topSlot={topSlot}
+        exitDestination="garden map"
+        onLessonComplete={() => {
+          markStationComplete("apothecary");
+          setCompleted(getCompletedStations());
+        }}
+        onExit={() => {
+          returnFocus.current = "apothecary";
+          setOpenStation(null);
+        }}
+      />
+    );
+  }
 
   if (openStation) {
     const s = getStation(openStation);
@@ -43,7 +64,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
             <p className="mt-1 font-semibold">{s.topic}</p>
             <p className="mt-4 inline-flex items-center gap-2">
               <Sparkles className="w-4 h-4" aria-hidden="true" />
-              Coming soon — Rowan is preparing the scales.
+              Coming soon — Rowan is preparing this station.
             </p>
             <Button
               type="button"

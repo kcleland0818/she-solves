@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState, createElement } from "react";
+import { Suspense, useEffect, useMemo, useState, createElement, type ReactNode } from "react";
 import { Map } from "lucide-react";
 import ProgressBar from "@/components/ProgressBar";
 import SceneErrorBoundary from "@/components/SceneErrorBoundary";
@@ -32,6 +32,10 @@ interface LessonRunnerProps {
   onExit: () => void;
   initialStage?: RunnerStage;
   onStageChange?: (stage: RunnerStage) => void;
+  /** Greenhouse supplies its own sequential station progress instead of Town progress. */
+  onLessonComplete?: () => void;
+  exitDestination?: "town map" | "garden map";
+  topSlot?: ReactNode;
 }
 
 const Fallback = () => (
@@ -118,41 +122,61 @@ const LEAVE_SHOP_COPY: Record<RunnerStage["kind"], string> = {
     "Your progress is saved. You can come back and start the shop again anytime.",
 };
 
+const GARDEN_LEAVE_COPY: Record<RunnerStage["kind"], string> = {
+  welcome: "You haven't started this lesson yet. You can open it again anytime from the garden map.",
+  activity: "Your progress on this scene won't be saved. You can come back and start the lesson again anytime.",
+  practice: "Your practice rounds are saved. You can come back and practice again anytime.",
+  complete: "Your station progress is saved. You can revisit the lesson anytime.",
+};
+
 const ExitToMapButton = ({
   stageKind,
   onExit,
+  destination = "town map",
 }: {
   stageKind: RunnerStage["kind"];
   onExit: () => void;
-}) => (
-  <AlertDialog>
-    <AlertDialogTrigger asChild>
-      <Button
-        type="button"
-        variant="ghost"
-        className="shrink-0 text-xs min-h-11 min-w-11 px-3 gap-1"
-        aria-label="Leave shop and return to town map"
-      >
-        <Map className="w-4 h-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Map</span>
-      </Button>
-    </AlertDialogTrigger>
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Leave this shop?</AlertDialogTitle>
-        <AlertDialogDescription>
-          {LEAVE_SHOP_COPY[stageKind]}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Keep going</AlertDialogCancel>
-        <AlertDialogAction onClick={onExit}>Back to map</AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
-);
+  destination?: "town map" | "garden map";
+}) => {
+  const garden = destination === "garden map";
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          className="shrink-0 text-xs min-h-11 min-w-11 px-3 gap-1"
+          aria-label={`Leave ${garden ? "lesson" : "shop"} and return to ${destination}`}
+        >
+          <Map className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Map</span>
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Leave this {garden ? "lesson" : "shop"}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            {(garden ? GARDEN_LEAVE_COPY : LEAVE_SHOP_COPY)[stageKind]}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep going</AlertDialogCancel>
+          <AlertDialogAction onClick={onExit}>Back to map</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+};
 
-const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRunnerProps) => {
+const LessonRunner = ({
+  lesson,
+  onExit,
+  initialStage,
+  onStageChange,
+  onLessonComplete,
+  exitDestination = "town map",
+  topSlot,
+}: LessonRunnerProps) => {
   const validation = useMemo(() => validateLesson(lesson), [lesson]);
 
   const [stage, setStage] = useState<RunnerStage>(initialStage ?? { kind: "welcome" });
@@ -192,7 +216,8 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
     if (stage.kind !== "activity") return;
     const next = stage.idx + 1;
     if (next >= lesson.activities.length) {
-      markShopCompleted(lesson.id);
+      if (onLessonComplete) onLessonComplete();
+      else markShopCompleted(lesson.id);
       setStage({ kind: "complete" });
     } else {
       setStage({ kind: "activity", idx: next });
@@ -201,7 +226,7 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
 
   const handleActivityComplete = () => {
     if (stage.kind !== "activity") return;
-    markActivityCompleted(lesson.id, lesson.activities[stage.idx].id);
+    if (!onLessonComplete) markActivityCompleted(lesson.id, lesson.activities[stage.idx].id);
     advance();
   };
 
@@ -290,6 +315,7 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
   return (
     <div className={`min-h-screen flex flex-col px-4 py-5 md:py-6 ${bg}`}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
+      {topSlot && <header className="mx-auto mb-3 w-full max-w-2xl">{topSlot}</header>}
       <main
         id="main-content"
         className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center"
@@ -298,7 +324,7 @@ const LessonRunner = ({ lesson, onExit, initialStage, onStageChange }: LessonRun
         <h1 className="sr-only">{lesson.shopName}</h1>
         {showExit && (
           <div className="mb-4 flex items-center gap-3">
-            <ExitToMapButton stageKind={stage.kind} onExit={onExit} />
+            <ExitToMapButton stageKind={stage.kind} onExit={onExit} destination={exitDestination} />
             {showProgress && (
               <>
                 <div className="flex-1">

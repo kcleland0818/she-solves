@@ -1,0 +1,11 @@
+{
+  "heading": "🏺 Discover the Mystery Jar",
+  "intro": "This clay jar holds dried chamomile, but its label is missing. We do not need to guess. Add brass weights to the right pan until it balances the jar. Then the right pan will tell us the jar’s weight.",
+  "success": "You found an unknown amount by using balance. That is the big idea behind algebra!",
+  "skillLabel": "Finding an Unknown Amount",
+  "target": 7,
+  "weights": [1, 2, 4, 5],
+  "ingredient": "dried chamomile",
+  "ingredientEmoji": "🌼",
+  "nextLabel": "Write it with symbols →"
+}

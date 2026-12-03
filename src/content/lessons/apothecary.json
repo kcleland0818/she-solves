@@ -1,0 +1,14 @@
+{
+  "id": "apothecary",
+  "shopName": "The Balanced Apothecary",
+  "bgClass": "bg-background",
+  "progressLabels": ["Balance", "Discover", "Equation"],
+  "welcome": "ApothecaryWelcome",
+  "completion": "ApothecaryCompletion",
+  "practice": "ApothecaryPractice",
+  "activities": [
+    { "id": "scene1", "component": "ApothecaryScene1" },
+    { "id": "scene2", "component": "ApothecaryScene2" },
+    { "id": "scene3", "component": "ApothecaryScene3" }
+  ]
+}

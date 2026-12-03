@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import ApothecaryScale, { balanceState, sumWeights } from "./ApothecaryScale";
+
+afterEach(cleanup);
+
+const props = {
+  heading: "Balance test",
+  intro: "Add weights.",
+  success: "Equal amounts.",
+  skillLabel: "Equality",
+  target: 6,
+  weights: [1, 2, 4, 5],
+};
+
+describe("ApothecaryScale", () => {
+  it("describes which side is heavier", () => {
+    expect(balanceState(6, 4)).toBe("left");
+    expect(balanceState(6, 8)).toBe("right");
+    expect(balanceState(6, 6)).toBe("level");
+    expect(sumWeights([1, 2, 4])).toBe(7);
+  });
+
+  it("gives a retry hint without completing an unbalanced attempt", () => {
+    render(<ApothecaryScale {...props} mode="known" onComplete={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add 5 weight/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Check the balance" }));
+    expect(screen.getByText(/Add a weight to the right pan/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Continue/ })).not.toBeInTheDocument();
+  });
+
+  it("accepts a balanced combination and reports one solved round", () => {
+    const onComplete = vi.fn();
+    const onSolved = vi.fn();
+    render(<ApothecaryScale {...props} mode="known" onComplete={onComplete} onSolved={onSolved} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add 2 weight/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add 4 weight/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Check the balance" }));
+    expect(onSolved).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/2 \+ 4 = 6/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports arrow keys and removing weights", () => {
+    render(<ApothecaryScale {...props} mode="known" onComplete={vi.fn()} />);
+    const add = screen.getByRole("button", { name: /Add 2 weight/ });
+    fireEvent.keyDown(add, { key: "ArrowRight" });
+    const remove = screen.getByRole("button", { name: /Remove 2 weight/ });
+    expect(remove).toBeInTheDocument();
+    fireEvent.keyDown(remove, { key: "ArrowLeft" });
+    expect(screen.getByRole("button", { name: /Add 2 weight/ })).toBeInTheDocument();
+  });
+});
