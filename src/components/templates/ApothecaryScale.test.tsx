@@ -51,4 +51,17 @@ describe("ApothecaryScale", () => {
     fireEvent.keyDown(remove, { key: "ArrowLeft" });
     expect(screen.getByRole("button", { name: /Add 2 weight/ })).toBeInTheDocument();
   });
+
+  it("returns a weight by tapping its scale visual without solving the round", () => {
+    const onSolved = vi.fn();
+    render(<ApothecaryScale {...props} mode="known" onComplete={vi.fn()} onSolved={onSolved} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add 2 weight/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Add 4 weight/ }));
+    const visual = screen.getByRole("button", { name: /Remove 2 weight/ });
+    expect(visual.closest("svg")).not.toBeNull();
+    fireEvent.click(visual);
+    expect(screen.getByRole("button", { name: /Add 2 weight/ })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Balance scale\..*Right pan 4 weight/ })).toBeInTheDocument();
+    expect(onSolved).not.toHaveBeenCalled();
+  });
 });

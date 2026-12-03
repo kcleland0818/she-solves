@@ -45,12 +45,14 @@ const WeightChip = ({
   placed,
   onAdd,
   onRemove,
+  disabled = false,
 }: {
   id: string;
   value: number;
   placed: boolean;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
+  disabled?: boolean;
 }) => {
   const action = () => (placed ? onRemove(id) : onAdd(id));
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -71,7 +73,8 @@ const WeightChip = ({
       id={`apothecary-${id}-${placed ? "placed" : "tray"}`}
       type="button"
       variant="secondary"
-      draggable
+      draggable={!disabled}
+      disabled={disabled}
       aria-label={`${label}. ${value} dots.`}
       title={`${label}. You can also drag it or use the arrow keys.`}
       onClick={action}
@@ -80,10 +83,10 @@ const WeightChip = ({
         event.dataTransfer.setData("text/apothecary-weight", id);
         event.dataTransfer.effectAllowed = "move";
       }}
-      className="flex h-auto min-h-16 min-w-16 flex-col gap-1 rounded-xl border-2 border-secondary-foreground/30 px-3 py-2 text-secondary-foreground shadow-sm"
+      className={`flex flex-col gap-1 rounded-lg border-2 border-apothecary-leaf-foreground bg-apothecary-leaf px-3 py-2 text-apothecary-leaf-foreground shadow-sm hover:bg-apothecary-leaf disabled:opacity-100 focus-visible:ring-inset focus-visible:ring-offset-0 ${placed ? "h-24 w-28 shrink-0" : "h-auto min-h-16 min-w-16"}`}
     >
-      <span className="text-xl font-extrabold" aria-hidden="true">{value}</span>
-      <WeightDots value={value} />
+      <span className={`${placed ? "text-3xl" : "text-xl"} font-extrabold`} aria-hidden="true">{value}</span>
+      <WeightDots value={value} className={placed ? "[&>span]:h-2.5 [&>span]:w-2.5" : ""} />
       <span className="sr-only">{placed ? "On pan" : "In tray"}</span>
     </Button>
   );
@@ -91,9 +94,9 @@ const WeightChip = ({
 
 const SvgWeight = ({ x, y, value, width = 48 }: { x: number; y: number; value: number; width?: number }) => (
   <g transform={`translate(${x - width / 2} ${y})`}>
-    <rect width={width} height="52" rx="9" fill="hsl(var(--secondary))" stroke="hsl(var(--secondary-foreground))" strokeWidth="2" />
-    <text x={width / 2} y="23" textAnchor="middle" fontSize="21" fontWeight="800" fill="hsl(var(--secondary-foreground))">{value}</text>
-    <g fill="hsl(var(--secondary-foreground))" aria-hidden="true">
+    <rect width={width} height="52" rx="9" fill="hsl(var(--apothecary-leaf))" stroke="hsl(var(--apothecary-leaf-foreground))" strokeWidth="2" />
+    <text x={width / 2} y="23" textAnchor="middle" fontSize="21" fontWeight="800" fill="hsl(var(--apothecary-leaf-foreground))">{value}</text>
+    <g fill="hsl(var(--apothecary-leaf-foreground))" aria-hidden="true">
       {Array.from({ length: value }, (_, index) => {
         const columns = value <= 4 ? 2 : 3;
         const column = index % columns;
@@ -106,10 +109,10 @@ const SvgWeight = ({ x, y, value, width = 48 }: { x: number; y: number; value: n
 
 const MysteryJarSvg = ({ x, y, emoji = "🌿" }: { x: number; y: number; emoji?: string }) => (
   <g transform={`translate(${x - 35} ${y})`}>
-    <path d="M18 4 H52 V17 C62 25 66 40 63 65 Q35 78 7 65 C4 40 8 25 18 17 Z" fill="hsl(var(--primary))" stroke="hsl(var(--foreground))" strokeWidth="3" />
+    <path d="M18 4 H52 V17 C62 25 66 40 63 65 Q35 78 7 65 C4 40 8 25 18 17 Z" fill="hsl(var(--apothecary-petal))" stroke="hsl(var(--apothecary-petal-foreground))" strokeWidth="3" />
     <rect x="15" y="4" width="40" height="11" rx="4" fill="hsl(var(--secondary))" stroke="hsl(var(--foreground))" strokeWidth="3" />
     <text x="35" y="38" textAnchor="middle" fontSize="22" aria-hidden="true">{emoji}</text>
-    <text x="35" y="62" textAnchor="middle" fontSize="24" fontWeight="900" fill="hsl(var(--primary-foreground))">?</text>
+    <text x="35" y="62" textAnchor="middle" fontSize="24" fontWeight="900" fill="hsl(var(--apothecary-petal-foreground))">?</text>
   </g>
 );
 
@@ -209,10 +212,10 @@ const ApothecaryScale = ({
           <span aria-hidden="true">⚖️</span>
           <span>{mode === "mystery" ? `Mystery jar: ${ingredient}` : "Make both pans weigh the same"}</span>
         </div>
-        <svg viewBox="0 0 640 315" className="mx-auto block w-full max-w-xl" role="img" aria-label={`Balance scale. Left pan ${mode === "mystery" ? `mystery jar of ${ingredient}` : `${target} weight`}. Right pan ${right} weight. ${stateText}`}>
+        <svg viewBox="0 0 640 400" className="mx-auto block w-full max-w-xl" role="group" aria-label={`Balance scale. Left pan ${mode === "mystery" ? `mystery jar of ${ingredient}` : `${target} weight`}. Right pan ${right} weight. ${stateText}`}>
           <title>Two-pan apothecary balance</title>
-          <path d="M270 285 H370 L350 265 H290 Z" fill="hsl(var(--secondary))" stroke="hsl(var(--foreground))" strokeWidth="4" />
-          <path d="M310 265 L302 85 H338 L330 265 Z" fill="hsl(var(--secondary))" stroke="hsl(var(--foreground))" strokeWidth="4" />
+          <path d="M270 375 H370 L350 355 H290 Z" fill="hsl(var(--apothecary-brass))" stroke="hsl(var(--foreground))" strokeWidth="4" />
+          <path d="M310 355 L302 85 H338 L330 355 Z" fill="hsl(var(--apothecary-brass))" stroke="hsl(var(--foreground))" strokeWidth="4" />
           <circle cx="320" cy="70" r="14" fill="hsl(var(--card))" stroke="hsl(var(--foreground))" strokeWidth="5" />
           <g
             className="motion-safe:transition-transform motion-safe:duration-300"
@@ -223,31 +226,28 @@ const ApothecaryScale = ({
             <circle cx="550" cy="70" r="7" fill="hsl(var(--primary))" />
 
             <g aria-hidden="true">
-              <path d="M90 70 L42 190 M90 70 L138 190" fill="none" stroke="hsl(var(--foreground))" strokeWidth="3" />
-              <path d="M30 190 Q90 240 150 190 Z" fill="hsl(var(--card))" stroke="hsl(var(--foreground))" strokeWidth="4" />
-              {mode === "mystery" ? <MysteryJarSvg x={90} y={112} emoji={ingredientEmoji} /> : <SvgWeight x={90} y={130} value={target} width={62} />}
+              <path d="M90 70 L42 300 M90 70 L138 300" fill="none" stroke="hsl(var(--foreground))" strokeWidth="3" />
+              <path d="M30 300 Q90 350 150 300 Z" fill="hsl(var(--apothecary-brass))" stroke="hsl(var(--foreground))" strokeWidth="4" />
+              {mode === "mystery" ? <MysteryJarSvg x={90} y={222} emoji={ingredientEmoji} /> : <SvgWeight x={90} y={240} value={target} width={62} />}
             </g>
 
             <g
-              aria-hidden="true"
               onDragOver={(event) => event.preventDefault()}
               onDrop={dropOnPan}
             >
-              <path d="M550 70 L502 190 M550 70 L598 190" fill="none" stroke="hsl(var(--foreground))" strokeWidth="3" />
-              <path d="M490 190 Q550 240 610 190 Z" fill="hsl(var(--card))" stroke="hsl(var(--foreground))" strokeWidth="4" />
-              {placed.map((weight, index) => (
-                <SvgWeight
-                  key={weight.id}
-                  x={550 + (index - (placed.length - 1) / 2) * 43}
-                  y={138}
-                  value={weight.value}
-                  width={40}
-                />
-              ))}
+              <path aria-hidden="true" d="M550 70 L304 300 M550 70 L638 300" fill="none" stroke="hsl(var(--foreground))" strokeWidth="3" />
+              <path aria-hidden="true" d="M304 300 Q472 350 638 300 Z" fill="hsl(var(--apothecary-brass))" stroke="hsl(var(--foreground))" strokeWidth="4" />
+              <foreignObject x="304" y={placed.length > 3 ? 108 : 204} width="336" height={placed.length > 3 ? 192 : 96}>
+                <div role="group" aria-label="Weights on the right pan" className="flex h-full flex-wrap content-end justify-center">
+                  {placed.map((weight) => (
+                    <WeightChip key={weight.id} {...weight} placed disabled={solved} onAdd={addWeight} onRemove={removeWeight} />
+                  ))}
+                </div>
+              </foreignObject>
             </g>
           </g>
-          <text x="90" y="263" textAnchor="middle" fontSize="16" fontWeight="700" fill="hsl(var(--card-foreground))">Left pan</text>
-          <text x="550" y="263" textAnchor="middle" fontSize="16" fontWeight="700" fill="hsl(var(--card-foreground))">Right pan: {right}</text>
+          <text x="90" y="370" textAnchor="middle" fontSize="20" fontWeight="700" fill="hsl(var(--card-foreground))">Left pan</text>
+          <text x="490" y="370" textAnchor="middle" fontSize="20" fontWeight="700" fill="hsl(var(--card-foreground))">Right pan: {right}</text>
         </svg>
         <p className="mt-1 text-center text-sm font-semibold" role="status" aria-live="polite">
           Left: {mode === "mystery" ? "mystery jar" : target}. Right: {right}. {stateText}
@@ -257,28 +257,19 @@ const ApothecaryScale = ({
       {!solved ? (
         <>
           <div
-            className="rounded-2xl border border-border bg-background p-3"
+            className="rounded-2xl border-2 border-apothecary-leaf-foreground/40 bg-apothecary-leaf p-3 text-apothecary-leaf-foreground"
             onDragOver={(event) => event.preventDefault()}
             onDrop={dropOnTray}
           >
-            <h3 className="mb-1 text-center text-sm font-bold">Weight tray</h3>
-            <p id="weight-instructions" className="mb-3 text-center text-xs text-muted-foreground">
+            <h3 className="mb-1 text-center text-sm font-bold"><span aria-hidden="true">🌿 </span>Weight tray</h3>
+            <p id="weight-instructions" className="mb-3 text-center text-xs">
               Tap a weight to add it. Tap a weight on the pan to remove it. You can also drag weights or use the arrow keys.
             </p>
             <div role="group" aria-label="Available weights" aria-describedby="weight-instructions" className="flex min-h-16 flex-wrap items-center justify-center gap-2">
               {bank.filter((weight) => !placedIds.includes(weight.id)).map((weight) => (
                 <WeightChip key={weight.id} {...weight} placed={false} onAdd={addWeight} onRemove={removeWeight} />
               ))}
-              {placedIds.length === bank.length && <p className="text-sm text-muted-foreground">All weights are on the right pan.</p>}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-3">
-            <h3 className="mb-2 text-center text-sm font-bold text-card-foreground">On the right pan</h3>
-            <div role="group" aria-label="Weights on the right pan" className="flex min-h-11 flex-wrap items-center justify-center gap-2">
-              {placed.length > 0 ? placed.map((weight) => (
-                <WeightChip key={weight.id} {...weight} placed onAdd={addWeight} onRemove={removeWeight} />
-              )) : <p className="py-2 text-sm text-muted-foreground">No weights yet. Choose one from the tray.</p>}
+              {placedIds.length === bank.length && <p className="text-sm">All weights are on the right pan.</p>}
             </div>
           </div>
 

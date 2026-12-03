@@ -349,3 +349,26 @@
   100% { transform: translateY(0) rotateX(1080deg); }
 }
 .coin-flip { animation: coin-flip 0.9s ease-in-out; }
+
+/* Botanical scale colors retain readable labels in every theme. */
+:root {
+  --apothecary-leaf: 155 45% 88%;
+  --apothecary-leaf-foreground: 160 65% 18%;
+  --apothecary-brass: 44 80% 66%;
+  --apothecary-petal: 350 70% 88%;
+  --apothecary-petal-foreground: 345 65% 24%;
+}
+.dark {
+  --apothecary-leaf: 160 40% 20%;
+  --apothecary-leaf-foreground: 150 50% 90%;
+  --apothecary-brass: 44 65% 38%;
+  --apothecary-petal: 345 40% 24%;
+  --apothecary-petal-foreground: 350 70% 92%;
+}
+[data-theme="high-contrast"] {
+  --apothecary-leaf: var(--secondary);
+  --apothecary-leaf-foreground: var(--secondary-foreground);
+  --apothecary-brass: var(--secondary);
+  --apothecary-petal: var(--secondary);
+  --apothecary-petal-foreground: var(--secondary-foreground);
+}

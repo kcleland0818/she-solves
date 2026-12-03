@@ -14,6 +14,13 @@ export default {
     },
     extend: {
       colors: {
+        apothecary: {
+          leaf: "hsl(var(--apothecary-leaf))",
+          "leaf-foreground": "hsl(var(--apothecary-leaf-foreground))",
+          brass: "hsl(var(--apothecary-brass))",
+          petal: "hsl(var(--apothecary-petal))",
+          "petal-foreground": "hsl(var(--apothecary-petal-foreground))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

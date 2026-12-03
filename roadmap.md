@@ -14,3 +14,4 @@
 - [x] Remove Greenhouse map cropping and verify desktop/mobile station access.
 - [x] Restore full-width Greenhouse artwork on desktop and compact the mobile world switcher; verify access and accessibility.
 - [x] Build the Balanced Apothecary lesson with Rowan, three concrete-to-symbol activities, generated practice, and Station 2 unlocking.
+- [x] Make scale visuals directly tappable and add accessible botanical color; verify touch, keyboard, and contrast.
