@@ -7,6 +7,6 @@
 - `PredictionSimulator` isolates adjustable discovery from forecast completion; correct forecasts advance directly, with no simulation state or random-outcome calculation.
 - The Alchemist's Greenhouse (algebra world) keeps its own station list (`src/content/greenhouse`) and progress (`src/lib/greenhouseProgress.ts`), separate from Town progress; its stations unlock strictly in order because algebra builds on prior skills.
 - The chosen world lives in `src/lib/world.ts` (localStorage) and the switcher is passed into each world's header via `topSlot`, so it sits in the header without overlapping layouts.
-- Render the Greenhouse map full-width at its intrinsic aspect ratio with image-relative station coordinates; allow vertical scrolling instead of cover-cropping so all landmarks stay visible.
+- Render the Greenhouse map full-width with image-relative station coordinates: desktop uses intrinsic landscape proportions, mobile uses dedicated portrait artwork filling the available height with a 3:4 minimum; allow vertical scrolling instead of cropping so all landmarks stay visible.
 - Greenhouse lessons use concrete, dyscalculia-friendly interactions before symbolic notation, with separate station completion and generated practice that never changes story progress.
 - Scale weights use design-system buttons inside SVG foreignObject with padded hit areas around compact visuals; equal-sized pans stay horizontal and share tray callbacks for tap, keyboard, and drag access.

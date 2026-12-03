@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lock, CheckCircle2, ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import greenhouseMapBg from "@/assets/greenhouse-map-bg.jpg";
+import greenhouseMapMobile from "@/assets/greenhouse-map-mobile.jpg";
 import { STATIONS, getStation, type StationId } from "@/content/greenhouse/stations";
 import { getCompletedStations, isStationUnlocked, markStationComplete } from "@/lib/greenhouseProgress";
 import LessonRunner from "@/components/LessonRunner";
@@ -98,17 +99,20 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
         </p>
       </header>
 
-      <div className="relative flex-1 w-full flex items-center justify-center">
+      <div className="relative flex-1 w-full flex items-stretch md:items-center justify-center">
         <div
-          className="relative w-full aspect-[1920/1088] shrink-0"
+          className="relative w-full min-h-[133.333vw] md:min-h-0 md:aspect-[1920/1088] shrink-0"
         >
-          <img
-            src={greenhouseMapBg}
-            width={1920}
-            height={1088}
-            className="block h-auto w-full"
-            alt="An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path."
-          />
+          <picture>
+            <source media="(max-width: 767px)" srcSet={greenhouseMapMobile} />
+            <img
+              src={greenhouseMapBg}
+              width={1920}
+              height={1088}
+              className="absolute inset-0 block h-full w-full md:static md:h-auto"
+              alt="An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path."
+            />
+          </picture>
           <nav id="greenhouse-stations" aria-label="Greenhouse station locations">
             <ol className="contents">
               {STATIONS.map((s, i) => {
@@ -169,7 +173,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
         </div>
       </div>
 
-      <p role="status" aria-live="polite" className="shrink-0 min-h-[2rem] px-4 pb-2 text-center text-xs md:text-sm font-semibold">
+      <p role="status" aria-live="polite" className={`shrink-0 px-4 text-center text-xs md:text-sm font-semibold ${lockedNote ? "py-2" : "h-0 overflow-hidden"}`}>
         {lockedNote}
       </p>
     </main>

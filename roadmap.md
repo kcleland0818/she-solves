@@ -16,3 +16,4 @@
 - [x] Build the Balanced Apothecary lesson with Rowan, three concrete-to-symbol activities, generated practice, and Station 2 unlocking.
 - [x] Make scale visuals directly tappable and add accessible botanical color; verify touch, keyboard, and contrast.
 - [x] Restore equal-sized pans and matching weight proportions while preserving accessible visual controls.
+- [x] Fill mobile Greenhouse map space without moving station icons; verify station access and accessibility.
