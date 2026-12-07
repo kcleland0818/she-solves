@@ -135,7 +135,8 @@ const ApothecaryScale = ({
   const bank = useMemo(() => weights.map((value, index) => ({ id: `weight-${index}`, value })), [weights]);
   const [placedIds, setPlacedIds] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
-  const [feedback, setFeedback] = useState(intro);
+  const [feedback, setFeedback] = useState<{ kind: "hint" | "check" | "reset"; text: string } | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const placed = bank.filter((weight) => placedIds.includes(weight.id));
   const right = sumWeights(placed.map((weight) => weight.value));
@@ -152,6 +153,12 @@ const ApothecaryScale = ({
   useEffect(() => {
     if (solved) nextRef.current?.focus();
   }, [solved]);
+
+  useEffect(() => {
+    if (!feedback || solved) return;
+    feedbackRef.current?.focus({ preventScroll: true });
+    feedbackRef.current?.scrollIntoView?.({ behavior: "auto", block: "nearest" });
+  }, [feedback, solved]);
 
   const addWeight = (id: string) => {
     if (solved || placedIds.includes(id)) return;
@@ -174,31 +181,31 @@ const ApothecaryScale = ({
 
   const checkBalance = () => {
     if (state !== "level") {
-      setFeedback(state === "left"
+      setFeedback({ kind: "check", text: state === "left"
         ? "The left pan is lower, so it is heavier. Add a weight to the right pan. Try a small change, then check again."
-        : "The right pan is lower, so it is heavier. Remove a weight from the right pan. Try a small change, then check again.");
+        : "The right pan is lower, so it is heavier. Remove a weight from the right pan. Try a small change, then check again." });
       return;
     }
     const combination = placed.map((weight) => weight.value).join(" + ");
     const discovery = mode === "mystery"
       ? ` The jar balances ${combination}, so the jar of ${ingredient} weighs ${target}.`
       : ` ${combination} = ${target}. Equal means both sides have the same amount.`;
-    setFeedback(`Beautiful balancing!${discovery} ${success}`);
+    setFeedback({ kind: "check", text: `Beautiful balancing!${discovery} ${success}` });
     setSolved(true);
     onSolved?.();
   };
 
   const showHint = () => {
-    setFeedback(state === "level"
+    setFeedback({ kind: "hint", text: state === "level"
       ? "The beam is level. That means the amounts match. Check the balance when you are ready."
       : state === "left"
         ? "Compare the pans, not the numerals alone. The lower pan is heavier. Which pan needs a little more weight?"
-        : "Compare the pans, not the numerals alone. The lower pan is heavier. Which pan needs a little less weight?");
+        : "Compare the pans, not the numerals alone. The lower pan is heavier. Which pan needs a little less weight?" });
   };
 
   const reset = () => {
     setPlacedIds([]);
-    setFeedback("Fresh start. Add one weight to the right pan and watch what happens. There is no hurry.");
+    setFeedback({ kind: "reset", text: "Fresh start. Add one weight to the right pan and watch what happens. There is no hurry." });
   };
 
   return (
@@ -209,7 +216,7 @@ const ApothecaryScale = ({
           {mode === "mystery" ? "Discover the unknown amount" : "Explore what equal means"}
         </p>
       </div>
-      <RowanSpeech text={feedback} />
+      <RowanSpeech text={intro} />
 
       <div className="overflow-hidden rounded-3xl border-2 border-border bg-card p-3 text-card-foreground shadow-md sm:p-5">
         <div className="mb-2 flex items-center justify-center gap-2 text-center text-sm font-semibold">
@@ -284,7 +291,19 @@ const ApothecaryScale = ({
             <Button type="button" variant="ghost" className="min-h-11" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
           </div>
         </>
-      ) : (
+      ) : null}
+
+      {feedback && (
+        <div ref={feedbackRef} tabIndex={-1} role="region" aria-labelledby="scale-feedback-heading" className="rounded-lg outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background">
+          <h3 id="scale-feedback-heading" className="mb-2 flex items-center justify-center gap-2 text-base font-bold text-foreground">
+            {feedback.kind === "hint" && <Lightbulb className="h-5 w-5" aria-hidden="true" />}
+            {feedback.kind === "hint" ? "Rowan’s hint" : feedback.kind === "reset" ? "A fresh start" : solved ? "The pans match!" : "Not balanced yet — try again"}
+          </h3>
+          <RowanSpeech key={feedback.text} text={feedback.text} />
+        </div>
+      )}
+
+      {solved && (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-primary/30 bg-card p-4">
           <SkillStamp label={skillLabel} />
           <p className="text-center text-sm text-card-foreground">

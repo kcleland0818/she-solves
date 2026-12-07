@@ -64,4 +64,26 @@ describe("ApothecaryScale", () => {
     expect(screen.getByRole("group", { name: /Balance scale\..*Right pan 4 weight/ })).toBeInTheDocument();
     expect(onSolved).not.toHaveBeenCalled();
   });
+
+  it("brings each hint into keyboard focus without solving, including repeated requests", () => {
+    const onSolved = vi.fn();
+    render(<ApothecaryScale {...props} mode="known" onComplete={vi.fn()} onSolved={onSolved} />);
+    const hint = screen.getByRole("button", { name: "Hint" });
+    fireEvent.click(hint);
+    const response = screen.getByRole("region", { name: /Rowan/ });
+    expect(response).toHaveFocus();
+    hint.focus();
+    fireEvent.click(hint);
+    expect(response).toHaveFocus();
+    expect(onSolved).not.toHaveBeenCalled();
+  });
+
+  it("brings an unbalanced check into focus and keeps retries available", () => {
+    const onSolved = vi.fn();
+    render(<ApothecaryScale {...props} mode="mystery" onComplete={vi.fn()} onSolved={onSolved} />);
+    fireEvent.click(screen.getByRole("button", { name: "Check the balance" }));
+    expect(screen.getByRole("region", { name: /Not balanced/ })).toHaveFocus();
+    expect(screen.getByRole("button", { name: /Add 2 weight/ })).toBeEnabled();
+    expect(onSolved).not.toHaveBeenCalled();
+  });
 });
