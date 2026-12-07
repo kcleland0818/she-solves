@@ -209,7 +209,7 @@ const ApothecaryScale = ({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-4" aria-label={heading}>
+    <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24" aria-label={heading}>
       <div className="text-center">
         <h2 className="text-2xl font-extrabold text-foreground">{heading}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -294,7 +294,7 @@ const ApothecaryScale = ({
       ) : null}
 
       {feedback && (
-        <div ref={feedbackRef} tabIndex={-1} role="region" aria-labelledby="scale-feedback-heading" className="rounded-lg outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background">
+        <div ref={feedbackRef} tabIndex={-1} role="region" aria-labelledby="scale-feedback-heading" className="scroll-mb-24 rounded-lg outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background">
           <h3 id="scale-feedback-heading" className="mb-2 flex items-center justify-center gap-2 text-base font-bold text-foreground">
             {feedback.kind === "hint" && <Lightbulb className="h-5 w-5" aria-hidden="true" />}
             {feedback.kind === "hint" ? "Rowan’s hint" : feedback.kind === "reset" ? "A fresh start" : solved ? "The pans match!" : "Not balanced yet — try again"}
