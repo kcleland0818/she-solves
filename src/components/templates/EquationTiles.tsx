@@ -46,7 +46,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
       setFeedback(`You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`);
       setSolved(true);
     } else {
-      setFeedback("Let’s read one pan at a time. Start with what is on the left pan, use the equals tile between the pans, then show the right pan’s amount. Undo a tile and try again — there is no penalty.");
+      setFeedback("Let’s read one pan at a time. Start with what is on the left pan, use the equals tile between the pans, then show the right pan’s amount. Undo a tile and try again. There is no penalty.");
     }
   };
 
