@@ -40,7 +40,7 @@ export const equationIsCorrect = (tiles: string[], known: number, total: number)
 };
 
 const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, nextLabel = "Finish lesson →", onComplete }: Props) => {
-  const tiles = ["x", "+", String(known), "=", String(total), "−", String(known + 1)];
+  const [tiles] = useState(() => scrambleEquationTiles(known, total));
   const [answer, setAnswer] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "hint" | "check"; text: string } | null>(null);
@@ -201,3 +201,18 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
 };
 
 export default EquationTiles;
+
+export function scrambleEquationTiles(known: number, total: number, random = Math.random) {
+  const tiles = ["x", "+", String(known), "=", String(total), "−", String(known + 1)];
+  for (let i = tiles.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  // Even a chance shuffle must not present the answer in reading order.
+  const relevant = tiles.filter((tile) => tile !== "−" && tile !== String(known + 1));
+  if (equationIsCorrect(relevant, known, total)) {
+    const equals = tiles.indexOf("=");
+    [tiles[0], tiles[equals]] = [tiles[equals], tiles[0]];
+  }
+  return tiles;
+}

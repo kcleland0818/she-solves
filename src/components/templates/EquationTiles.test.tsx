@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import EquationTiles, { equationHasTwoSides, equationIsCorrect } from "./EquationTiles";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import EquationTiles, { equationHasTwoSides, equationIsCorrect, scrambleEquationTiles } from "./EquationTiles";
 
 afterEach(cleanup);
 
@@ -14,6 +14,31 @@ const props = {
 };
 
 describe("EquationTiles", () => {
+  it("scrambles all seven tiles without presenting the answer in reading order", () => {
+    const expected = ["x", "+", "3", "=", "8", "−", "4"];
+    const orders = [0, 0.25, 0.5, 0.75, 0.999].map((value) => scrambleEquationTiles(3, 8, () => value));
+    for (const tiles of orders) {
+      expect([...tiles].sort()).toEqual([...expected].sort());
+      expect(equationIsCorrect(tiles.filter((tile) => tile !== "−" && tile !== "4"), 3, 8)).toBe(false);
+    }
+    expect(new Set(orders.map((tiles) => tiles.join(","))).size).toBeGreaterThan(1);
+  });
+
+  it("keeps the scrambled order steady through hints, tile removal, and clearing", () => {
+    render(<EquationTiles {...props} onComplete={vi.fn()} />);
+    const bank = within(screen.getByRole("group", { name: "Equation tile bank" }));
+    const order = () => bank.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+    const initial = order();
+    fireEvent.click(screen.getByRole("button", { name: "Hint" }));
+    expect(order()).toEqual(initial);
+    fireEvent.click(screen.getByRole("button", { name: "Add x tile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove x tile from position 1" }));
+    expect(order()).toEqual(initial);
+    fireEvent.click(screen.getByRole("button", { name: "Add 3 tile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(order()).toEqual(initial);
+  });
+
   it("requires exactly one equals sign and an expression on both sides regardless of tile count", () => {
     for (const tiles of [[], ["x", "+", "3"], ["=", "x", "+", "3", "8"], ["x", "+", "3", "8", "="], ["x", "=", "=", "8"], ["x", "+", "=", "8"], ["x", "3", "=", "8"]]) {
       expect(equationHasTwoSides(tiles)).toBe(false);
