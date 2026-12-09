@@ -10,3 +10,4 @@
 - Render the Greenhouse map full-width with image-relative station coordinates: desktop uses intrinsic landscape proportions, mobile uses dedicated portrait artwork filling the available height with a 3:4 minimum; allow vertical scrolling instead of cropping so all landmarks stay visible.
 - Greenhouse lessons use concrete, dyscalculia-friendly interactions before symbolic notation, with separate station completion and generated practice that never changes story progress.
 - Scale weights use design-system buttons inside SVG foreignObject with padded hit areas around compact visuals; equal-sized pans stay horizontal and share tray callbacks for tap, keyboard, and drag access.
+- Equation tiles validate an expression on each side of one equals sign before matching the pictured relationship; feedback stays below controls so incomplete attempts receive visible guidance without relying on tile count.

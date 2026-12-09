@@ -19,7 +19,17 @@ interface Props extends EquationPuzzle {
   onComplete: () => void;
 }
 
+export const equationHasTwoSides = (tiles: string[]) => {
+  const equals = tiles.indexOf("=");
+  if (equals <= 0 || equals === tiles.length - 1 || tiles.lastIndexOf("=") !== equals) return false;
+  const isExpression = (side: string[]) => side.length % 2 === 1 && side.every((tile, index) =>
+    index % 2 === 0 ? /^(x|\d+)$/.test(tile) : tile === "+" || tile === "−"
+  );
+  return isExpression(tiles.slice(0, equals)) && isExpression(tiles.slice(equals + 1));
+};
+
 export const equationIsCorrect = (tiles: string[], known: number, total: number) => {
+  if (!equationHasTwoSides(tiles)) return false;
   const equation = tiles.join("").replace(/\s/g, "").toLowerCase();
   return [
     `x+${known}=${total}`,
@@ -33,25 +43,38 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
   const tiles = ["x", "+", String(known), "=", String(total), "−", String(known + 1)];
   const [answer, setAnswer] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
-  const [feedback, setFeedback] = useState(intro);
+  const [feedback, setFeedback] = useState<{ kind: "hint" | "check"; text: string } | null>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (solved) nextRef.current?.focus();
   }, [solved]);
 
+  const showFeedback = (kind: "hint" | "check", text: string) => {
+    setFeedback({ kind, text });
+    window.requestAnimationFrame(() => {
+      feedbackRef.current?.focus({ preventScroll: true });
+      feedbackRef.current?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+    });
+  };
+
   const check = () => {
+    if (!equationHasTwoSides(answer)) {
+      showFeedback("check", "An equation needs one equals sign with an amount on each side. Each side can be a jar, a number, or amounts joined by + or −. Check that neither side is empty and that each + or − has an amount before and after it.");
+      return;
+    }
     if (equationIsCorrect(answer, known, total)) {
       const unknown = total - known;
-      setFeedback(`You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`);
+      showFeedback("check", `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`);
       setSolved(true);
     } else {
-      setFeedback("Let’s read one pan at a time. Start with what is on the left pan, use the equals tile between the pans, then show the right pan’s amount. Undo a tile and try again. There is no penalty.");
+      showFeedback("check", "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
     }
   };
 
   const hint = () => {
-    setFeedback("The mystery jar is called x. The + tile joins amounts on the same pan. The = tile means ‘the same as’ and belongs between the two pans.");
+    showFeedback("hint", "The mystery jar is called x. The + tile joins amounts on the same pan. The = tile means ‘the same as’ and belongs between the two pans.");
   };
 
   const addTile = (tile: string) => {
@@ -66,12 +89,12 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-4" aria-label={heading}>
+    <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24" aria-label={heading}>
       <div className="text-center">
         <h2 className="text-2xl font-extrabold text-foreground">{heading}</h2>
         <p className="mt-1 text-sm text-muted-foreground">From a balanced picture to an equation</p>
       </div>
-      <RowanSpeech text={feedback} />
+      <RowanSpeech text={intro} />
 
       <div className="rounded-3xl border-2 border-border bg-card p-4 text-card-foreground shadow-md">
         <h3 className="mb-4 text-center text-sm font-bold">What the balanced pans show</h3>
@@ -81,10 +104,8 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
             <div className="flex flex-wrap items-center justify-center gap-2">
               <div className="flex min-h-20 min-w-16 flex-col items-center justify-center rounded-xl bg-primary px-3 py-2 text-primary-foreground">
                 <span className="text-2xl" aria-hidden="true">🏺</span>
-                <span className="text-xl font-extrabold">x</span>
                 <span className="text-[11px]">mystery jar</span>
               </div>
-              <span className="text-xl font-bold" aria-hidden="true">+</span>
               <div className="flex min-h-20 min-w-16 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">
                 <span className="text-xl font-extrabold">{known}</span>
                 <WeightDots value={known} />
@@ -92,8 +113,8 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
               </div>
             </div>
           </div>
-          <div className="text-center" aria-label="equals">
-            <span className="block text-3xl font-extrabold" aria-hidden="true">=</span>
+          <div className="text-center">
+            <span className="block text-3xl" aria-hidden="true">⚖️</span>
             <span className="text-[10px] font-bold text-muted-foreground">BALANCED</span>
           </div>
           <div className="rounded-2xl border-2 border-border bg-background p-3 text-center">
@@ -149,11 +170,23 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
             ))}
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" className="min-h-11" disabled={answer.length !== 5} onClick={check}>Check equation</Button>
+            <Button type="button" className="min-h-11" onClick={check}>Check equation</Button>
             <Button type="button" variant="outline" className="min-h-11" onClick={hint}><Lightbulb aria-hidden="true" />Hint</Button>
           </div>
         </>
-      ) : (
+      ) : null}
+
+      {feedback && (
+        <div ref={feedbackRef} tabIndex={-1} role="region" aria-labelledby="equation-feedback-heading" className="scroll-mb-24 rounded-lg outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background">
+          <h3 id="equation-feedback-heading" className="mb-2 flex items-center justify-center gap-2 text-base font-bold text-foreground">
+            {feedback.kind === "hint" && <Lightbulb className="h-5 w-5" aria-hidden="true" />}
+            {feedback.kind === "hint" ? "Rowan’s hint" : solved ? "Your equation matches!" : "Let’s check your equation"}
+          </h3>
+          <RowanSpeech key={feedback.text} text={feedback.text} />
+        </div>
+      )}
+
+      {solved && (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-primary/30 bg-card p-4 text-center">
           <div className="rounded-xl bg-background px-5 py-3 text-2xl font-extrabold text-foreground" aria-label={`x plus ${known} equals ${total}; x equals ${total - known}`}>
             x + {known} = {total} <span className="mx-2 text-muted-foreground">→</span> x = {total - known}

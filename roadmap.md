@@ -17,3 +17,4 @@
 - [x] Make scale visuals directly tappable and add accessible botanical color; verify touch, keyboard, and contrast.
 - [x] Restore equal-sized pans and matching weight proportions while preserving accessible visual controls.
 - [x] Fill mobile Greenhouse map space without moving station icons; verify station access and accessibility.
+- [x] Clarify the third Apothecary exercise: concrete picture without the equation, two-sided equation validation, and visible feedback below controls; verify retries and completion.
