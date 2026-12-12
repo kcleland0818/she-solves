@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
 import TownMap from "@/components/TownMap";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
 import OfflineIndicator from "@/components/OfflineIndicator";
@@ -12,6 +12,10 @@ import type { Lesson } from "@/content/lessons/types";
 import { isShopCompleted } from "@/lib/progress";
 import WorldSwitcher from "@/components/WorldSwitcher";
 import GreenhouseTrail from "@/components/GreenhouseTrail";
+import StudentSwitcher from "@/components/StudentSwitcher";
+import ContinueButton from "@/components/ContinueButton";
+import { getActiveStudent, setActiveStudent, studentKey } from "@/lib/students";
+import { firstUnfinishedActivity, isLessonInProgress } from "@/lib/resume";
 import { getStoredWorld, setStoredWorld, type World } from "@/lib/world";
 
 type Shop = "smoothie" | "bakery" | "bookstore" | "arcade";
@@ -50,7 +54,7 @@ const isValidStage = (s: unknown): s is RunnerStage => {
 const getInitialScreen = (): Screen => {
   if (typeof window === "undefined") return { kind: "town" };
   try {
-    const raw = window.sessionStorage.getItem(SCREEN_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(studentKey(SCREEN_STORAGE_KEY));
     if (!raw) return { kind: "town" };
     const parsed = JSON.parse(raw);
     if (parsed?.kind === "town") return { kind: "town" };
@@ -74,17 +78,23 @@ const getInitialScreen = (): Screen => {
 const saveScreen = (screen: Screen) => {
   if (typeof window === "undefined") return;
   try {
-    window.sessionStorage.setItem(SCREEN_STORAGE_KEY, JSON.stringify(screen));
+    window.sessionStorage.setItem(studentKey(SCREEN_STORAGE_KEY), JSON.stringify(screen));
   } catch {
     // ignore
   }
 };
 
-const Index = () => {
+const StudentHome = ({ student }: { student: ReactNode }) => {
   const [screen, setScreen] = useState<Screen>(getInitialScreen);
   const [world, setWorld] = useState<World>(getStoredWorld);
   const changeWorld = (w: World) => { setWorld(w); setStoredWorld(w); };
-  const switcher = <WorldSwitcher world={world} onChange={changeWorld} />;
+  const switcher = (
+    <div className="flex flex-wrap items-start justify-center gap-2">
+      <WorldSwitcher world={world} onChange={changeWorld} />
+      {student}
+    </div>
+  );
+  const resumeShop = (Object.keys(LESSONS) as Shop[]).find((k) => isLessonInProgress(LESSONS[k], isShopCompleted(LESSONS[k].id)));
 
   useEffect(() => {
     saveScreen(screen);
@@ -93,9 +103,13 @@ const Index = () => {
   const enterShop = (shopId: string) => {
     const shop = SHOP_BY_ID[shopId];
     if (!shop) return;
-    const stage: RunnerStage = isShopCompleted(LESSONS[shop].id)
+    const lesson = LESSONS[shop];
+    const resumeIdx = firstUnfinishedActivity(lesson);
+    const stage: RunnerStage = isShopCompleted(lesson.id)
       ? { kind: "activity", idx: 0 }
-      : { kind: "welcome" };
+      : isLessonInProgress(lesson, false) && resumeIdx !== null
+        ? { kind: "activity", idx: resumeIdx }
+        : { kind: "welcome" };
     setScreen({ kind: "shop", shop, stage });
   };
 
@@ -118,7 +132,20 @@ const Index = () => {
   if (screen.kind === "town") {
     return (
       <>
-        <TownMap onEnterShop={enterShop} topSlot={switcher} />
+        <TownMap
+          onEnterShop={enterShop}
+          topSlot={<>
+            {switcher}
+            {resumeShop && (
+              <ContinueButton
+                place={LESSONS[resumeShop].shopName}
+                step={(firstUnfinishedActivity(LESSONS[resumeShop]) ?? 0) + 1}
+                total={LESSONS[resumeShop].activities.length}
+                onContinue={() => enterShop(LESSONS[resumeShop].id)}
+              />
+            )}
+          </>}
+        />
         <ThemeSwitcher />
         <OfflineIndicator />
         <ReloadDebugButton />
@@ -139,6 +166,17 @@ const Index = () => {
       <OfflineIndicator />
       <ReloadDebugButton />
     </>
+  );
+};
+
+const Index = () => {
+  const [student, setStudent] = useState(getActiveStudent);
+  const change = (id: string) => { setActiveStudent(id); setStudent(getActiveStudent()); };
+  return (
+    <StudentHome
+      key={student.id + student.name}
+      student={<StudentSwitcher active={student} onChange={change} />}
+    />
   );
 };
 

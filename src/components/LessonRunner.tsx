@@ -226,7 +226,7 @@ const LessonRunner = ({
 
   const handleActivityComplete = () => {
     if (stage.kind !== "activity") return;
-    if (!onLessonComplete) markActivityCompleted(lesson.id, lesson.activities[stage.idx].id);
+    markActivityCompleted(lesson.id, lesson.activities[stage.idx].id);
     advance();
   };
 

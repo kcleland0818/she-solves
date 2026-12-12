@@ -185,7 +185,7 @@ const FrostingTray = ({
 
         <div
           className="bg-bakery-tray/50 rounded-2xl p-3 md:p-4 border-2 border-bakery-crust shadow-md"
-          role="grid"
+          role="group"
           aria-label={`Cupcake tray with ${rows} rows and ${cols} columns. ${shaded.size} of ${total} frosted.`}
         >
           <div

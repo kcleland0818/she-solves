@@ -1,4 +1,5 @@
-// Lightweight localStorage helpers for shop + per-activity progress.
+// Lightweight localStorage helpers for shop + per-activity progress, per student.
+import { studentKey } from "@/lib/students";
 
 const COMPLETION_KEY = "shesolves:completedShops";
 const ACTIVITIES_KEY = "shesolves:activities";
@@ -7,7 +8,7 @@ const PRACTICE_KEY = "shesolves:practice";
 const readSet = (): Set<string> => {
   if (typeof window === "undefined") return new Set();
   try {
-    const raw = window.localStorage.getItem(COMPLETION_KEY);
+    const raw = window.localStorage.getItem(studentKey(COMPLETION_KEY));
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return new Set(parsed.filter((x) => typeof x === "string"));
@@ -20,7 +21,7 @@ const readSet = (): Set<string> => {
 const writeSet = (set: Set<string>) => {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(COMPLETION_KEY, JSON.stringify(Array.from(set)));
+    window.localStorage.setItem(studentKey(COMPLETION_KEY), JSON.stringify(Array.from(set)));
   } catch {
     // Storage unavailable (private mode, quota); fail silently.
   }
@@ -43,7 +44,7 @@ type ActivityMap = Record<string, string[]>;
 const readActivities = (): ActivityMap => {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(ACTIVITIES_KEY);
+    const raw = window.localStorage.getItem(studentKey(ACTIVITIES_KEY));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -62,7 +63,7 @@ const readActivities = (): ActivityMap => {
 const writeActivities = (map: ActivityMap) => {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(ACTIVITIES_KEY, JSON.stringify(map));
+    window.localStorage.setItem(studentKey(ACTIVITIES_KEY), JSON.stringify(map));
   } catch {
     // ignore
   }
@@ -89,7 +90,7 @@ type PracticeMap = Record<string, number>;
 const readPractice = (): PracticeMap => {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(PRACTICE_KEY);
+    const raw = window.localStorage.getItem(studentKey(PRACTICE_KEY));
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -113,7 +114,7 @@ export const markPracticeRound = (lessonId: string): void => {
   const map = readPractice();
   map[lessonId] = (map[lessonId] ?? 0) + 1;
   try {
-    window.localStorage.setItem(PRACTICE_KEY, JSON.stringify(map));
+    window.localStorage.setItem(studentKey(PRACTICE_KEY), JSON.stringify(map));
   } catch {
     // ignore
   }
@@ -122,9 +123,9 @@ export const markPracticeRound = (lessonId: string): void => {
 export const resetProgress = (): void => {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(COMPLETION_KEY);
-    window.localStorage.removeItem(ACTIVITIES_KEY);
-    window.localStorage.removeItem(PRACTICE_KEY);
+    window.localStorage.removeItem(studentKey(COMPLETION_KEY));
+    window.localStorage.removeItem(studentKey(ACTIVITIES_KEY));
+    window.localStorage.removeItem(studentKey(PRACTICE_KEY));
   } catch {
     // Storage unavailable; fail silently.
   }

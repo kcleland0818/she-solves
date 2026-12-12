@@ -11,3 +11,5 @@
 - Greenhouse lessons use concrete, dyscalculia-friendly interactions before symbolic notation, with separate station completion and generated practice that never changes story progress.
 - Scale weights use design-system buttons inside SVG foreignObject with padded hit areas around compact visuals; equal-sized pans stay horizontal and share tray callbacks for tap, keyboard, and drag access.
 - Equation tiles validate an expression on each side of one equals sign before matching the pictured relationship; feedback stays below controls so incomplete attempts receive visible guidance without relying on tile count.
+- Student profiles live in `src/lib/students.ts`; every progress record goes through `studentKey()` so each student's saves stay separate, and the original "default" student keeps the unscoped keys so pre-profile progress is not lost.
+- Resuming uses `src/lib/resume.ts` (first unfinished activity) from saved activity completion, so a Continue button needs no extra stored state.

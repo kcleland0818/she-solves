@@ -7,6 +7,8 @@ import { STATIONS, getStation, type StationId } from "@/content/greenhouse/stati
 import { getCompletedStations, isStationUnlocked, markStationComplete } from "@/lib/greenhouseProgress";
 import LessonRunner from "@/components/LessonRunner";
 import apothecaryLesson from "@/content/lessons/apothecary.json";
+import ContinueButton from "@/components/ContinueButton";
+import { firstUnfinishedActivity, isLessonInProgress } from "@/lib/resume";
 import type { Lesson } from "@/content/lessons/types";
 
 interface Props {
@@ -35,10 +37,15 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
     }
   }, [openStation]);
 
+  const apothecary = apothecaryLesson as Lesson;
+  const resumeIdx = firstUnfinishedActivity(apothecary);
+  const apothecaryInProgress = isLessonInProgress(apothecary, completed.has("apothecary"));
+
   if (openStation === "apothecary") {
     return (
       <LessonRunner
-        lesson={apothecaryLesson as Lesson}
+        lesson={apothecary}
+        initialStage={apothecaryInProgress && resumeIdx !== null ? { kind: "activity", idx: resumeIdx } : undefined}
         topSlot={topSlot}
         exitDestination="garden map"
         onLessonComplete={() => {
@@ -91,6 +98,14 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
 
       <header className="relative z-10 shrink-0 pt-2 pb-1.5 md:pt-4 md:pb-2 px-3 md:px-4 text-center">
         {topSlot}
+        {apothecaryInProgress && resumeIdx !== null && (
+          <ContinueButton
+            place={apothecary.shopName}
+            step={resumeIdx + 1}
+            total={apothecary.activities.length}
+            onContinue={() => setOpenStation("apothecary")}
+          />
+        )}
         <h1 className="text-xl md:text-4xl font-extrabold leading-tight">
           <span aria-hidden="true">🌿 </span>The Alchemist's Greenhouse
         </h1>
