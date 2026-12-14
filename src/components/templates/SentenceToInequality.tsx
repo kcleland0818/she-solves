@@ -153,7 +153,7 @@ const NumberLine = ({
           step={1}
           value={value}
           onChange={(e) => onValueChange(Number(e.target.value))}
-          className={`w-full ${t.accent}`}
+          className={`w-full min-h-[44px] ${t.accent}`}
           aria-label={`Test value for ${variable}, currently ${value}, ${status}`}
         />
         <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">

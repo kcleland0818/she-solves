@@ -94,10 +94,10 @@ const PercentagesPieQuiz = ({
         }
       />
 
-      <div className="flex justify-center" aria-hidden="true">
+      <div className="flex justify-center" role="group" aria-label="Sales chart. Use the item buttons below to explore the data.">
         <div className="w-44 h-44">
           <ResponsiveContainer>
-            <PieChart>
+            <PieChart accessibilityLayer={false}>
               <Pie
                 data={slices}
                 cx="50%"
@@ -140,7 +140,7 @@ const PercentagesPieQuiz = ({
               onClick={() => setSelected(i)}
               aria-pressed={isActive}
               aria-label={`${d.name}: ${d.value} of ${total} ${unit}${isActive ? " (selected)" : ""}`}
-              className="flex items-center gap-2 p-2 rounded-lg text-left text-sm bg-transparent transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="flex min-h-[44px] min-w-[44px] items-center gap-2 p-2 rounded-lg text-left text-sm bg-transparent transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <div
                 className={`rounded-full flex-shrink-0 transition-all duration-200 ${isActive ? "w-4 h-4" : "w-3 h-3"}`}
@@ -163,7 +163,7 @@ const PercentagesPieQuiz = ({
       </div>
 
       {phase === "explore" && (
-        <Button onClick={() => { newQuestion(); setPhase("challenge"); }} className="mx-auto bg-gradient-to-r from-primary to-accent text-accent-foreground">
+        <Button onClick={() => { newQuestion(); setPhase("challenge"); }} className="mx-auto bg-primary text-primary-foreground">
           Try the Challenge! <span aria-hidden="true">💪</span>
         </Button>
       )}
@@ -210,7 +210,7 @@ const PercentagesPieQuiz = ({
             <Button variant="outline" onClick={() => { newQuestion(); setPhase("challenge"); setAnswer(""); setFeedback(""); setShowHint(false); setSelected(null); }}>
               Try a Different Challenge
             </Button>
-            <Button onClick={onComplete} className="bg-gradient-to-r from-primary to-accent text-accent-foreground">
+            <Button onClick={onComplete} className="bg-primary text-primary-foreground">
               Next Scene <span aria-hidden="true">→</span>
             </Button>
           </div>

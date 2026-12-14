@@ -209,7 +209,7 @@ const RatioMixer = ({
       )}
 
       {phase === "explore" && (
-        <Button onClick={() => { newChallenge(); setPhase("challenge"); }} className="mx-auto bg-gradient-to-r from-primary to-accent text-accent-foreground">
+        <Button onClick={() => { newChallenge(); setPhase("challenge"); }} className="mx-auto bg-primary text-primary-foreground">
           Try the Challenge! <span aria-hidden="true">💪</span>
         </Button>
       )}
@@ -236,7 +236,7 @@ const RatioMixer = ({
             <Button variant="outline" onClick={() => { newChallenge(); setPhase("challenge"); setFeedback(""); setShowHint(false); }}>
               Try a Different Challenge
             </Button>
-            <Button onClick={onComplete} className="bg-gradient-to-r from-primary to-accent text-accent-foreground">
+            <Button onClick={onComplete} className="bg-primary text-primary-foreground">
               {completeLabel} <span aria-hidden="true">→</span>
             </Button>
           </div>

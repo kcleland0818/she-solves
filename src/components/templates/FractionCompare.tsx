@@ -398,7 +398,7 @@ const FractionCompare = ({
       {phase === "explore" && (
         <Button
           onClick={newChallenge}
-          className="mx-auto bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+          className="mx-auto bg-primary text-primary-foreground"
         >
           Take Real Orders! <span aria-hidden="true">🛎️</span>
         </Button>
@@ -430,7 +430,7 @@ const FractionCompare = ({
             </Button>
             <Button
               onClick={onComplete}
-              className="bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+              className="bg-primary text-primary-foreground"
             >
               Finish Lesson <span aria-hidden="true">→</span>
             </Button>

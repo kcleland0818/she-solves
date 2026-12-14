@@ -135,7 +135,7 @@ const THEME: Record<ShopTheme, {
     opUnselectedHover: "hover:bg-primary/10",
     cartBg: "bg-primary/5",
     placedBorder: "border-primary/30",
-    btn: "bg-gradient-to-r from-primary to-accent text-accent-foreground",
+    btn: "bg-primary text-primary-foreground",
   },
 };
 

@@ -37,7 +37,7 @@ const BakeryWelcome = ({ onStart }: BakeryWelcomeProps) => (
     <Button
       size="lg"
       onClick={onStart}
-      className="text-base px-8 hover-scale shadow-lg bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+      className="text-base px-8 hover-scale shadow-lg bg-primary text-primary-foreground"
     >
       Start Baking! <span aria-hidden="true">🧁</span>
     </Button>

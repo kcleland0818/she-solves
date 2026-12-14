@@ -200,7 +200,7 @@ const DiscountCalculator = ({
             <Button variant="outline" onClick={() => { newChallenge(); setPhase("challenge"); setDiscount(0); setFeedback(""); setShowHint(false); }}>
               Try a Different Challenge
             </Button>
-            <Button onClick={onComplete} className="bg-gradient-to-r from-primary to-accent text-accent-foreground">
+            <Button onClick={onComplete} className="bg-primary text-primary-foreground">
               See My Results! <span aria-hidden="true">🎉</span>
             </Button>
           </div>

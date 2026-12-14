@@ -15,3 +15,7 @@
 - Resuming uses `src/lib/resume.ts` (first unfinished activity) from saved activity completion, so a Continue button needs no extra stored state.
 - Greenhouse exercises focus their heading on entry, focus feedback for hints/retries, and focus the next action after success; world switches and floating helpers restore focus after remounting or closing.
 - Greenhouse controls wrap at 200% text, the equation picture stacks below 400px, and floating helpers keep bounded widths with at least 44px visible targets.
+
+- Lesson completion content uses a section inside the runner’s single main landmark; nested main landmarks confuse landmark navigation.
+- City action and selected buttons pair primary with primary-foreground, rather than mixing gradient endpoints with unrelated foreground tokens, to preserve contrast in light and dark themes.
+- Shared buttons and dialog close controls have at least 44px targets; interactive math symbols retain readable glyphs inside padded targets.

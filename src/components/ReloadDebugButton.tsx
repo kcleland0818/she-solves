@@ -20,7 +20,7 @@ const ReloadDebugButton = () => {
       onClick={handleReload}
       className="
         fixed z-50 bottom-4 left-4
-        inline-flex items-center gap-2 px-3 h-10 rounded-full
+        inline-flex items-center gap-2 px-3 min-h-[44px] rounded-full
         bg-card text-foreground border border-border shadow-lg
         text-xs font-semibold
         hover:scale-105 transition-transform

@@ -56,7 +56,7 @@ const Inequality = ({ op, className }: InequalityProps) => {
           type="button"
           aria-label={`${label} — tap for hint`}
           className={cn(
-            "inline-flex items-center justify-center align-baseline font-semibold cursor-help",
+            "inline-flex min-h-[44px] min-w-[44px] items-center justify-center align-middle font-semibold cursor-help",
             "px-1.5 rounded-md bg-primary/15 text-foreground ring-1 ring-primary/30",
             "underline decoration-dotted decoration-primary underline-offset-4",
             "dark:bg-primary/25 dark:ring-primary/60",

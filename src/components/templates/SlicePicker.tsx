@@ -166,7 +166,7 @@ const SlicePicker = ({
               variant={exploreDen === n ? "default" : "outline"}
               onClick={() => setExploreDen(n)}
               aria-pressed={exploreDen === n}
-              className={exploreDen === n ? "bg-bakery-frosting-deep text-accent-foreground" : ""}
+              className={exploreDen === n ? "bg-primary text-primary-foreground" : ""}
             >
               {n} slices
             </Button>
@@ -260,7 +260,7 @@ const SlicePicker = ({
       {phase === "explore" && (
         <Button
           onClick={newChallenge}
-          className="mx-auto bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+          className="mx-auto bg-primary text-primary-foreground"
         >
           Try a Customer Order! <span aria-hidden="true">🛎️</span>
         </Button>
@@ -299,7 +299,7 @@ const SlicePicker = ({
             </Button>
             <Button
               onClick={onComplete}
-              className="bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+              className="bg-primary text-primary-foreground"
             >
               {completeLabel} <span aria-hidden="true">→</span>
             </Button>

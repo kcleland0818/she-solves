@@ -31,14 +31,14 @@ const ArcadeCompletion = ({ onRestart, onReplayScene, onPractice }: Props) => {
       </div>
       <div className="w-full space-y-2" role="list" aria-label="Skills you learned">
         {skills.map((item) => (
-          <div key={item.title} role="listitem" className="bg-card border border-arcade-neon/30 rounded-xl p-4 text-left flex gap-3 items-start">
+          <div key={item.title} role="listitem" className="bg-card border border-arcade-neon/30 rounded-xl p-4 text-left flex flex-wrap gap-3 items-start">
             <span className="text-2xl shrink-0" aria-hidden="true">{item.emoji}</span>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-sm">{item.title}</h3>
               <p className="text-xs text-muted-foreground">{item.desc}</p>
             </div>
             {onReplayScene && (
-              <Button size="sm" variant="ghost" className="shrink-0 text-xs h-8 px-2" onClick={() => onReplayScene(item.scene)} aria-label={`Revisit ${item.title} scene`}>
+              <Button size="sm" variant="ghost" className="shrink-0 text-xs min-h-[44px] h-auto px-2" onClick={() => onReplayScene(item.scene)} aria-label={`Revisit ${item.title} scene`}>
                 Revisit <span aria-hidden="true">↻</span>
               </Button>
             )}

@@ -152,7 +152,7 @@ const FrostingTray = ({
               variant={exploreTrayIdx === i ? "default" : "outline"}
               onClick={() => setExploreTrayIdx(i)}
               aria-pressed={exploreTrayIdx === i}
-              className={exploreTrayIdx === i ? "bg-bakery-frosting-deep text-accent-foreground" : ""}
+              className={exploreTrayIdx === i ? "bg-primary text-primary-foreground" : ""}
             >
               {t.label}
             </Button>
@@ -229,7 +229,7 @@ const FrostingTray = ({
       {phase === "explore" && (
         <Button
           onClick={newChallenge}
-          className="mx-auto bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+          className="mx-auto bg-primary text-primary-foreground"
         >
           Try a Customer Order! <span aria-hidden="true">🛎️</span>
         </Button>
@@ -262,7 +262,7 @@ const FrostingTray = ({
             </Button>
             <Button
               onClick={onComplete}
-              className="bg-gradient-to-r from-bakery-frosting-deep to-accent text-accent-foreground"
+              className="bg-primary text-primary-foreground"
             >
               Next Scene <span aria-hidden="true">→</span>
             </Button>
