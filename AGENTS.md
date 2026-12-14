@@ -13,3 +13,5 @@
 - Equation tiles validate an expression on each side of one equals sign before matching the pictured relationship; feedback stays below controls so incomplete attempts receive visible guidance without relying on tile count.
 - Student profiles live in `src/lib/students.ts`; every progress record goes through `studentKey()` so each student's saves stay separate, and the original "default" student keeps the unscoped keys so pre-profile progress is not lost. No profile-switching UI is shown, so all progress stays under the default student.
 - Resuming uses `src/lib/resume.ts` (first unfinished activity) from saved activity completion, so a Continue button needs no extra stored state.
+- Greenhouse exercises focus their heading on entry, focus feedback for hints/retries, and focus the next action after success; world switches and floating helpers restore focus after remounting or closing.
+- Greenhouse controls wrap at 200% text, the equation picture stacks below 400px, and floating helpers keep bounded widths with at least 44px visible targets.

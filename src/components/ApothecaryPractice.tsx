@@ -31,8 +31,8 @@ const ApothecaryPractice = ({ onExitPractice }: { onExitPractice: () => void }) 
         onComplete={fresh}
       />
       <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" variant="outline" className="min-h-11" onClick={fresh}><Shuffle aria-hidden="true" />New jar</Button>
-        <Button type="button" variant="ghost" className="min-h-11" onClick={onExitPractice}>Back to wrap-up</Button>
+        <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={fresh}><Shuffle aria-hidden="true" />New jar</Button>
+        <Button type="button" variant="ghost" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={onExitPractice}>Back to wrap-up</Button>
       </div>
     </section>
   );

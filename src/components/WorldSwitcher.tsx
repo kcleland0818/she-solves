@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { WORLDS, WORLD_LABELS, type World } from "@/lib/world";
 import { Button } from "@/components/ui/button";
 
@@ -10,13 +9,14 @@ interface Props {
 }
 
 const WorldSwitcher = ({ world, onChange }: Props) => {
-  const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const onKey = (e: React.KeyboardEvent, idx: number) => {
     if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(e.key)) {
       e.preventDefault();
-      const next = (idx + 1) % WORLDS.length;
-      onChange(WORLDS[next]);
-      refs.current[next]?.focus();
+      const next = WORLDS[(idx + 1) % WORLDS.length];
+      onChange(next);
+      // The selected world's layout may remount this switcher. Focus the new
+      // radio after React commits instead of focusing a node about to unmount.
+      window.requestAnimationFrame(() => document.getElementById(`world-${next}`)?.focus());
     }
   };
   return (
@@ -28,7 +28,7 @@ const WorldSwitcher = ({ world, onChange }: Props) => {
             <Button
               variant="ghost"
               key={w}
-              ref={(el) => { refs.current[idx] = el; }}
+              id={`world-${w}`}
               type="button"
               role="radio"
               aria-label={WORLD_LABELS[w]}
@@ -40,7 +40,7 @@ const WorldSwitcher = ({ world, onChange }: Props) => {
                 selected ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : "text-foreground hover:bg-muted"
               }`}
             >
-              <span aria-hidden="true">{ICONS[w]}</span>
+              <span aria-hidden="true" className="max-[359px]:hidden">{ICONS[w]}</span>
               <span className="md:hidden">{w === "town" ? "City" : "Greenhouse"}</span>
               <span className="hidden md:inline">{WORLD_LABELS[w]}</span>
             </Button>

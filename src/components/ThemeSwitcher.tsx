@@ -123,8 +123,8 @@ const ThemeSwitcher = () => {
         onClick={() => setOpen((o) => !o)}
         className="
           fixed z-50
-          top-1/3 right-0 rounded-l-full rounded-r-none w-11 h-11 border-r-0
-          md:top-auto md:bottom-4 md:right-20 md:rounded-full md:rounded-l-full md:w-12 md:h-12 md:border-r
+          top-1/3 right-0 rounded-l-full rounded-r-none w-[44px] h-[44px] border-r-0
+          md:top-auto md:bottom-4 md:right-20 md:rounded-full md:rounded-l-full md:w-[48px] md:h-[48px] md:border-r
           bg-card text-foreground border border-border
           flex items-center justify-center shadow-lg
           hover:scale-105 md:hover:scale-110 transition-transform
@@ -144,7 +144,7 @@ const ThemeSwitcher = () => {
           id="theme-switcher-panel"
           role="dialog"
           aria-label="Color theme"
-          className="fixed top-4 right-2 bottom-4 md:top-auto md:bottom-20 md:right-4 z-50 w-72 max-w-[calc(100vw-1rem)] md:max-h-[calc(100vh-6rem)] max-h-[calc(100vh-2rem)] overflow-y-auto bg-card border border-border rounded-2xl shadow-xl p-3 animate-fade-in"
+          className="fixed top-4 right-2 bottom-4 md:top-auto md:bottom-20 md:right-4 z-50 w-72 max-w-[calc(100vw-1rem)] md:max-h-[calc(100vh-6rem)] max-h-[calc(100vh-2rem)] overflow-y-auto bg-card border border-border rounded-2xl shadow-xl p-3"
         >
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-semibold text-muted-foreground inline-flex items-center gap-1.5">
@@ -154,7 +154,7 @@ const ThemeSwitcher = () => {
             <button
               type="button"
               onClick={() => { setOpen(false); openBtnRef.current?.focus(); }}
-              className="min-w-[32px] min-h-[32px] text-muted-foreground hover:text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="min-w-[44px] min-h-[44px] text-muted-foreground hover:text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
               aria-label="Close theme picker"
             >
               ✕
@@ -194,7 +194,7 @@ const ThemeSwitcher = () => {
                     <span className="block text-sm font-semibold text-foreground">
                       {meta.label}
                     </span>
-                    <span className="block text-xs text-muted-foreground truncate">
+                    <span className="block text-xs leading-snug text-muted-foreground">
                       {meta.description}
                     </span>
                   </span>
@@ -260,17 +260,21 @@ const ThemeSwitcher = () => {
                 role="switch"
                 aria-checked={reduced}
                 onClick={toggleMotion}
-                className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full border border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-                  reduced ? "bg-primary" : "bg-muted"
-                }`}
+                className="relative inline-flex h-11 w-14 flex-shrink-0 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <span className="sr-only">Reduce motion</span>
                 <span
                   aria-hidden="true"
-                  className={`inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform ${
-                    reduced ? "translate-x-6" : "translate-x-1"
+                  className={`inline-flex h-6 w-11 items-center rounded-full border border-border transition-colors ${
+                    reduced ? "bg-primary" : "bg-muted"
                   }`}
-                />
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform ${
+                      reduced ? "translate-x-6" : "translate-x-1"
+                    }`}
+                  />
+                </span>
               </button>
             </label>
           </div>

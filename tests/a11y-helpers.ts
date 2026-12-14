@@ -37,7 +37,7 @@ export async function runAxe(page: any, label: string) {
     return await window.axe.run(document, {
       runOnly: {
         type: "tag",
-        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"],
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"],
       },
       resultTypes: ["violations"],
     });
@@ -57,5 +57,6 @@ export async function runAxe(page: any, label: string) {
     })),
   };
   console.log("AXE_RESULT::" + JSON.stringify(summary));
+  return summary;
 }
 

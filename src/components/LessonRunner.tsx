@@ -160,8 +160,8 @@ const ExitToMapButton = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep going</AlertDialogCancel>
-          <AlertDialogAction onClick={onExit}>Back to map</AlertDialogAction>
+          <AlertDialogCancel className="h-12 min-h-12">Keep going</AlertDialogCancel>
+          <AlertDialogAction className="h-12 min-h-12" onClick={onExit}>Back to map</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -313,28 +313,29 @@ const LessonRunner = ({
   };
 
   return (
-    <div className={`min-h-screen flex flex-col px-4 py-5 md:py-6 ${bg}`}>
+    <div className={`min-h-screen flex flex-col px-[16px] py-5 md:py-6 ${bg}`}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
       {topSlot && <header className="mx-auto mb-3 w-full max-w-2xl">{topSlot}</header>}
       <main
         id="main-content"
-        className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center"
+        tabIndex={-1}
+        className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-center focus:outline-none"
         aria-label={`${lesson.shopName} activity`}
       >
         <h1 className="sr-only">{lesson.shopName}</h1>
         {showExit && (
-          <div className="mb-4 flex items-center gap-3">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
             <ExitToMapButton stageKind={stage.kind} onExit={onExit} destination={exitDestination} />
             {showProgress && (
               <>
-                <div className="flex-1">
+                <div className="min-w-[180px] flex-1">
                   <ProgressBar
                     currentScene={stage.kind === "activity" ? stage.idx : 0}
                     totalScenes={lesson.activities.length}
                     labels={lesson.progressLabels}
                   />
                 </div>
-                <div className="shrink-0 w-8 sm:w-[60px]" aria-hidden="true" />
+                <div className="hidden sm:block shrink-0 w-8 sm:w-[60px]" aria-hidden="true" />
               </>
             )}
           </div>

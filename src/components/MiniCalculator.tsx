@@ -9,6 +9,7 @@ const MiniCalculator = () => {
   const [fresh, setFresh] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const openBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   const handleNumber = useCallback((n: string) => {
     setDisplay((d) => {
@@ -74,13 +75,23 @@ const MiniCalculator = () => {
     });
   }, [fresh]);
 
+  const closeCalculator = useCallback(() => {
+    setOpen(false);
+    window.requestAnimationFrame(() => openBtnRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (open) closeBtnRef.current?.focus();
+  }, [open]);
+
   // Keyboard support — only when calculator is open
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      // Don't hijack typing in inputs/textareas elsewhere
+      // Don't hijack typing in inputs/textareas or native button activation.
       if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
+      if (e.key === "Enter" && target.tagName === "BUTTON") return;
 
       const k = e.key;
       if (/^[0-9]$/.test(k)) { e.preventDefault(); handleNumber(k); }
@@ -91,19 +102,19 @@ const MiniCalculator = () => {
       else if (k === "Enter" || k === "=") { e.preventDefault(); handleEquals(); }
       else if (k === "." || k === ",") { e.preventDefault(); handleDot(); }
       else if (k === "Backspace") { e.preventDefault(); handleBackspace(); }
-      else if (k === "Escape") { e.preventDefault(); setOpen(false); openBtnRef.current?.focus(); }
+      else if (k === "Escape") { e.preventDefault(); closeCalculator(); }
       else if (k === "c" || k === "C" || k === "Delete") { e.preventDefault(); handleClear(); }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [open, handleNumber, handleOp, handleEquals, handleDot, handleBackspace, handleClear]);
+  }, [open, handleNumber, handleOp, handleEquals, handleDot, handleBackspace, handleClear, closeCalculator]);
 
   if (!open) {
     return (
       <button
         ref={openBtnRef}
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-50 bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:scale-110 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="fixed bottom-4 right-4 z-50 bg-primary text-primary-foreground rounded-full w-[56px] h-[56px] flex items-center justify-center shadow-lg hover:scale-110 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label="Open calculator. Supports keyboard input when open."
       >
         <Calculator className="w-6 h-6" aria-hidden="true" />
@@ -118,7 +129,7 @@ const MiniCalculator = () => {
   return (
     <aside
       ref={panelRef}
-      className="fixed bottom-4 right-4 z-50 w-64 bg-card border border-border rounded-2xl shadow-xl p-3 animate-fade-in"
+      className="fixed bottom-4 right-4 md:right-36 z-50 w-[256px] max-w-[calc(100vw-32px)] bg-card border border-border rounded-2xl shadow-xl p-[12px]"
       role="region"
       aria-label="Calculator. Use number keys, operators, Enter to equals, Backspace to delete, Escape to close."
     >
@@ -128,8 +139,10 @@ const MiniCalculator = () => {
           Calculator
         </span>
         <button
-          onClick={() => { setOpen(false); openBtnRef.current?.focus(); }}
-          className="min-w-[32px] min-h-[32px] text-muted-foreground hover:text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+          ref={closeBtnRef}
+          type="button"
+          onClick={closeCalculator}
+          className="min-w-[44px] min-h-[44px] text-muted-foreground hover:text-foreground text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
           aria-label="Close calculator"
         >
           ✕
@@ -139,8 +152,8 @@ const MiniCalculator = () => {
         {display}
       </div>
       <p className="sr-only">Tip: you can also type with your keyboard. Use number keys, plus, minus, asterisk, slash, Enter for equals, Backspace to delete, and Escape to close.</p>
-      <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Calculator buttons">
-        <button onClick={handleClear} aria-label="Clear" className={`${btnClass} col-span-2 bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20`}>C</button>
+      <div className="grid grid-cols-4 gap-[6px]" role="group" aria-label="Calculator buttons">
+        <button type="button" onClick={handleClear} aria-label="Clear" className={`${btnClass} col-span-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border`}>C</button>
         <button onClick={() => handleOp("÷")} aria-label="Divide" className={opClass}>÷</button>
         <button onClick={() => handleOp("×")} aria-label="Multiply" className={opClass}>×</button>
         {["7","8","9"].map(n => <button key={n} onClick={() => handleNumber(n)} aria-label={n} className={numClass}>{n}</button>)}

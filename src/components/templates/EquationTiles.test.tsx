@@ -14,6 +14,11 @@ const props = {
 };
 
 describe("EquationTiles", () => {
+  it("places keyboard focus on the heading when the exercise opens", () => {
+    render(<EquationTiles {...props} onComplete={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Equation test" })).toHaveFocus();
+  });
+
   it("scrambles all seven tiles without presenting the answer in reading order", () => {
     const expected = ["x", "+", "3", "=", "8", "−", "4"];
     const orders = [0, 0.25, 0.5, 0.75, 0.999].map((value) => scrambleEquationTiles(3, 8, () => value));
@@ -83,6 +88,7 @@ describe("EquationTiles", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Check equation" }));
     expect(screen.getByText(/x = 5, so the jar weighs 5/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Finish lesson/ })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: /Finish lesson/ }));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });

@@ -46,13 +46,19 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
   const [feedback, setFeedback] = useState<{ kind: "hint" | "check"; text: string } | null>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (solved) nextRef.current?.focus();
   }, [solved]);
 
-  const showFeedback = (kind: "hint" | "check", text: string) => {
+  const showFeedback = (kind: "hint" | "check", text: string, focusFeedback = true) => {
     setFeedback({ kind, text });
+    if (!focusFeedback) return;
     window.requestAnimationFrame(() => {
       feedbackRef.current?.focus({ preventScroll: true });
       feedbackRef.current?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
@@ -66,7 +72,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
     }
     if (equationIsCorrect(answer, known, total)) {
       const unknown = total - known;
-      showFeedback("check", `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`);
+      showFeedback("check", `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`, false);
       setSolved(true);
     } else {
       showFeedback("check", "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
@@ -90,16 +96,16 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24" aria-label={heading}>
-      <div className="text-center">
-        <h2 className="text-2xl font-extrabold text-foreground">{heading}</h2>
+      <div className="min-w-0 max-w-full text-center">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none [overflow-wrap:anywhere]">{heading}</h2>
         <p className="mt-1 text-sm text-muted-foreground">From a balanced picture to an equation</p>
       </div>
       <RowanSpeech text={intro} />
 
       <div className="rounded-3xl border-2 border-border bg-card p-4 text-card-foreground shadow-md">
         <h3 className="mb-4 text-center text-sm font-bold">What the balanced pans show</h3>
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-          <div className="rounded-2xl border-2 border-primary/40 bg-background p-3 text-center">
+        <div className="grid grid-cols-1 items-center gap-4 min-[400px]:grid-cols-[1fr_auto_1fr] min-[400px]:gap-2 sm:gap-4">
+          <div className="min-w-0 rounded-2xl border-2 border-primary/40 bg-background p-3 text-center">
             <p className="mb-3 text-xs font-bold text-muted-foreground">LEFT PAN</p>
             <div className="flex flex-wrap items-center justify-center gap-2">
               <div className="flex min-h-20 min-w-16 flex-col items-center justify-center rounded-xl bg-primary px-3 py-2 text-primary-foreground">
@@ -117,7 +123,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
             <span className="block text-3xl" aria-hidden="true">⚖️</span>
             <span className="text-[10px] font-bold text-muted-foreground">BALANCED</span>
           </div>
-          <div className="rounded-2xl border-2 border-border bg-background p-3 text-center">
+          <div className="min-w-0 rounded-2xl border-2 border-border bg-background p-3 text-center">
             <p className="mb-3 text-xs font-bold text-muted-foreground">RIGHT PAN</p>
             <div className="mx-auto flex min-h-20 w-20 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-3 py-2 text-secondary-foreground">
               <span className="text-xl font-extrabold">{total}</span>
@@ -150,9 +156,9 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
                 </li>
               ))}
             </ol>
-            <div className="mt-3 flex justify-center gap-2">
-              <Button type="button" variant="ghost" className="min-h-11" disabled={answer.length === 0} onClick={() => setAnswer((current) => current.slice(0, -1))}><Undo2 aria-hidden="true" />Undo tile</Button>
-              <Button type="button" variant="ghost" className="min-h-11" disabled={answer.length === 0} onClick={() => setAnswer([])}>Clear</Button>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Button type="button" variant="ghost" className="h-auto min-h-11 max-w-full whitespace-normal px-4 py-2" disabled={answer.length === 0} onClick={() => setAnswer((current) => current.slice(0, -1))}><Undo2 aria-hidden="true" />Undo tile</Button>
+              <Button type="button" variant="ghost" className="h-auto min-h-11 max-w-full whitespace-normal px-4 py-2" disabled={answer.length === 0} onClick={() => setAnswer([])}>Clear</Button>
             </div>
           </div>
 
@@ -170,8 +176,8 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
             ))}
           </div>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" className="min-h-11" onClick={check}>Check equation</Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={hint}><Lightbulb aria-hidden="true" />Hint</Button>
+            <Button type="button" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={check}>Check equation</Button>
+            <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={hint}><Lightbulb aria-hidden="true" />Hint</Button>
           </div>
         </>
       ) : null}
@@ -193,7 +199,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
           </div>
           <SkillStamp label={skillLabel} />
           <p className="text-sm text-card-foreground">The letter x is just a name for the mystery jar. You already understood the important part: both sides are equal.</p>
-          <Button ref={nextRef} type="button" className="min-h-11" onClick={onComplete}>{nextLabel}<ArrowRight aria-hidden="true" /></Button>
+          <Button ref={nextRef} type="button" className="h-auto min-h-11 max-w-full whitespace-normal px-4 py-2 [overflow-wrap:anywhere]" onClick={onComplete}>{nextLabel}<ArrowRight aria-hidden="true" /></Button>
         </div>
       )}
     </section>

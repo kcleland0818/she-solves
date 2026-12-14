@@ -64,11 +64,11 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
     const s = getStation(openStation);
     return (
       <main className="min-h-[100dvh] flex flex-col overflow-x-hidden bg-background text-foreground">
-        <header className="pt-2 md:pt-4 px-3">{topSlot}</header>
+        <header className="pt-2 md:pt-4 px-[12px]">{topSlot}</header>
         <div className="flex-1 flex items-center justify-center p-4">
           <section className="max-w-md w-full rounded-3xl border-2 border-border bg-card p-6 text-center text-card-foreground shadow-xl">
             <div className="text-5xl mb-2" aria-hidden="true">{s.icon}</div>
-            <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold focus:outline-none">{s.title}</h2>
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold focus:outline-none">{s.title}</h1>
             <p className="mt-1 font-semibold">{s.topic}</p>
             <p className="mt-4 inline-flex items-center gap-2">
               <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -91,12 +91,12 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
     <main className="min-h-[100dvh] flex flex-col overflow-x-hidden bg-background text-foreground">
       <a
         href="#greenhouse-stations"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded-md"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-3 focus:rounded-md"
       >
         Skip to garden stations
       </a>
 
-      <header className="relative z-10 shrink-0 pt-2 pb-1.5 md:pt-4 md:pb-2 px-3 md:px-4 text-center">
+      <header className="relative z-10 shrink-0 pt-2 pb-1.5 md:pt-4 md:pb-2 px-[12px] md:px-4 text-center">
         {topSlot}
         {apothecaryInProgress && resumeIdx !== null && (
           <ContinueButton
@@ -128,7 +128,7 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
               alt="An illustrated greenhouse garden with an apothecary, infusion lab, harvest benches, seed plots, and tea market connected by a winding stone path."
             />
           </picture>
-          <nav id="greenhouse-stations" aria-label="Greenhouse station locations">
+          <nav id="greenhouse-stations" aria-label="Greenhouse station locations" tabIndex={-1} className="focus:outline-none">
             <ol className="contents">
               {STATIONS.map((s, i) => {
                 const unlocked = isStationUnlocked(s.id, completed);

@@ -20,3 +20,5 @@
 - [x] Clarify the third Apothecary exercise: concrete picture without the equation, two-sided equation validation, and visible feedback below controls; verify retries and completion.
 - [x] Save each student's lesson and practice progress separately on this device, with an accessible name switcher.
 - [x] Resume lessons at the first unfinished activity from a Continue button on both maps; verify per-student separation and accessibility.
+- [x] Audit the complete Greenhouse map, lesson, and practice against WCAG AA across input modes, viewports, themes, and color modes.
+- [x] Fix every confirmed Greenhouse accessibility finding and verify the complete flow again.

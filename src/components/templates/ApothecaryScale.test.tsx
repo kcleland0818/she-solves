@@ -14,6 +14,11 @@ const props = {
 };
 
 describe("ApothecaryScale", () => {
+  it("places keyboard focus on the heading when the exercise opens", () => {
+    render(<ApothecaryScale {...props} mode="known" onComplete={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Balance test" })).toHaveFocus();
+  });
+
   it("describes which side is heavier", () => {
     expect(balanceState(6, 4)).toBe("left");
     expect(balanceState(6, 8)).toBe("right");

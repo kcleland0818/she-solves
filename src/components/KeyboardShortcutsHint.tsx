@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Keyboard, X } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -8,6 +8,7 @@ const KeyboardShortcutsHint = () => {
   const isMobile = useIsMobile();
   const [visible, setVisible] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isMobile) return;
@@ -22,14 +23,25 @@ const KeyboardShortcutsHint = () => {
     }
   }, [isMobile]);
 
-  useEffect(() => {
-    if (visible) closeBtnRef.current?.focus();
-  }, [visible]);
-
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     try { localStorage.setItem(STORAGE_KEY, "1"); } catch { /* ignore */ }
     setVisible(false);
-  };
+    window.requestAnimationFrame(() => previousFocusRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        dismiss();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [visible, dismiss]);
 
   if (isMobile || !visible) return null;
 
@@ -57,16 +69,18 @@ const KeyboardShortcutsHint = () => {
         </div>
         <button
           ref={closeBtnRef}
+          type="button"
           onClick={dismiss}
           aria-label="Dismiss keyboard tips"
-          className="flex-shrink-0 w-7 h-7 rounded-md text-card-foreground hover:bg-muted flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex-shrink-0 w-[44px] h-[44px] rounded-md text-card-foreground hover:bg-muted flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       <button
+        type="button"
         onClick={dismiss}
-        className="mt-3 w-full text-xs font-semibold bg-foreground text-background hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md py-1.5"
+        className="mt-3 min-h-11 w-full text-xs font-semibold bg-foreground text-background hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-md py-1.5"
       >
         Got it
       </button>

@@ -138,6 +138,7 @@ const ApothecaryScale = ({
   const [feedback, setFeedback] = useState<{ kind: "hint" | "check" | "reset"; text: string } | null>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const placed = bank.filter((weight) => placedIds.includes(weight.id));
   const right = sumWeights(placed.map((weight) => weight.value));
   const state = balanceState(target, right);
@@ -149,6 +150,10 @@ const ApothecaryScale = ({
   const angle = Math.max(-7, Math.min(7, (right - target) * 1.5));
   const panOffset = 95 * Math.sin(angle * Math.PI / 180);
   const weightRows = Math.max(1, Math.ceil(placed.length / 2));
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (solved) nextRef.current?.focus();
@@ -210,8 +215,8 @@ const ApothecaryScale = ({
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24" aria-label={heading}>
-      <div className="text-center">
-        <h2 className="text-2xl font-extrabold text-foreground">{heading}</h2>
+      <div className="min-w-0 max-w-full text-center">
+        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none [overflow-wrap:anywhere]">{heading}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "mystery" ? "Discover the unknown amount" : "Explore what equal means"}
         </p>
@@ -286,9 +291,9 @@ const ApothecaryScale = ({
           </div>
 
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" className="min-h-11" onClick={checkBalance}>Check the balance</Button>
-            <Button type="button" variant="outline" className="min-h-11" onClick={showHint}><Lightbulb aria-hidden="true" />Hint</Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
+            <Button type="button" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={checkBalance}>Check the balance</Button>
+            <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={showHint}><Lightbulb aria-hidden="true" />Hint</Button>
+            <Button type="button" variant="ghost" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
           </div>
         </>
       ) : null}
@@ -309,7 +314,7 @@ const ApothecaryScale = ({
           <p className="text-center text-sm text-card-foreground">
             You did it by making both sides equal — no guessing or memorizing needed.
           </p>
-          <Button ref={nextRef} type="button" className="min-h-11" onClick={onComplete}>
+          <Button ref={nextRef} type="button" className="h-auto min-h-11 max-w-full whitespace-normal px-4 py-2 [overflow-wrap:anywhere]" onClick={onComplete}>
             {nextLabel}<ArrowRight aria-hidden="true" />
           </Button>
         </div>

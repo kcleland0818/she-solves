@@ -5,12 +5,12 @@ import rowanAvatar from "@/assets/rowan-avatar.webp";
 const ApothecaryWelcome = ({ onStart }: { onStart: () => void }) => (
   <section aria-label="Welcome to the Balanced Apothecary" className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 py-3 text-center">
     <div className="text-4xl" aria-hidden="true">⚖️🌿🏺</div>
-    <div>
-      <h1 className="text-3xl font-extrabold text-foreground md:text-4xl">The Balanced Apothecary</h1>
+    <div className="min-w-0 max-w-full">
+      <h1 className="text-3xl font-extrabold text-foreground md:text-4xl [overflow-wrap:anywhere]">The Balanced Apothecary</h1>
       <p className="mt-2 text-muted-foreground">A gentle first step into algebra with Rowan.</p>
     </div>
     <div className="w-full rounded-3xl border-2 border-primary/30 bg-card p-5 text-left shadow-md">
-      <div className="mb-4 flex items-center gap-4">
+      <div className="mb-4 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
         <img src={rowanAvatar} alt="Rowan, a cottage witch and botanist wearing gardening gloves" width={80} height={80} className="h-20 w-20 rounded-2xl border-2 border-primary/40 object-cover" />
         <div>
           <p className="font-extrabold text-card-foreground">Meet Rowan</p>
@@ -25,7 +25,7 @@ const ApothecaryWelcome = ({ onStart }: { onStart: () => void }) => (
       </ul>
     </div>
     <p className="text-sm text-muted-foreground">Small numbers. Unlimited retries. No timer. Hints are always nearby.</p>
-    <Button size="lg" onClick={onStart} className="min-h-12 px-7 text-base">Step into the Apothecary <ArrowRight aria-hidden="true" /></Button>
+    <Button size="lg" onClick={onStart} className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3 text-base [overflow-wrap:anywhere]">Step into the Apothecary <ArrowRight aria-hidden="true" /></Button>
   </section>
 );
 

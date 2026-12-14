@@ -31,8 +31,8 @@ const ApothecaryCompletion = ({ onRestart, onPractice }: Props) => {
       </div>
       <p className="text-sm text-muted-foreground">Next time, Rowan will show you how to undo a step — one careful pour at a time.</p>
       <div className="flex flex-wrap justify-center gap-2">
-        {onPractice && <Button type="button" className="min-h-11" onClick={onPractice}><RotateCcw aria-hidden="true" />Practice with fresh jars</Button>}
-        <Button type="button" variant="outline" className="min-h-11" onClick={onRestart}>Back to the garden map <ArrowRight aria-hidden="true" /></Button>
+        {onPractice && <Button type="button" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={onPractice}><RotateCcw aria-hidden="true" />Practice with fresh jars</Button>}
+        <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal px-4 py-2" onClick={onRestart}>Back to the garden map <ArrowRight aria-hidden="true" /></Button>
       </div>
       {rounds > 0 && <p className="text-xs text-muted-foreground">You have balanced {rounds} practice {rounds === 1 ? "jar" : "jars"}.</p>}
     </section>
