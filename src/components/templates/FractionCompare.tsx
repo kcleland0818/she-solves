@@ -251,7 +251,7 @@ const FractionCompare = ({
             <select
               value={exploreAIdx}
               onChange={(e) => setExploreAIdx(Number(e.target.value))}
-              className="text-sm rounded-md border border-input bg-background px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-[44px] min-w-0 w-full text-sm rounded-md border border-input bg-background px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`${customerA.name}'s order fraction`}
             >
               {exploreOptions.map((o, i) => (
@@ -269,7 +269,7 @@ const FractionCompare = ({
             <select
               value={exploreBIdx}
               onChange={(e) => setExploreBIdx(Number(e.target.value))}
-              className="text-sm rounded-md border border-input bg-background px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-[44px] min-w-0 w-full text-sm rounded-md border border-input bg-background px-2 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`${customerB.name}'s order fraction`}
             >
               {exploreOptions.map((o, i) => (

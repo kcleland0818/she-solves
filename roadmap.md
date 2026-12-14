@@ -23,5 +23,5 @@
 - [x] Audit the complete Greenhouse map, lesson, and practice against WCAG AA across input modes, viewports, themes, and color modes.
 - [x] Fix every confirmed Greenhouse accessibility finding and verify the complete flow again.
 
-- [ ] Fix City chart accessibility, completion landmarks, button contrast, and touch targets.
-- [ ] Verify City fixes across actual themes, small screens, enlarged text, and keyboard interactions.
+- [x] Fix City chart accessibility, completion landmarks, button contrast, and touch targets.
+- [x] Verify City fixes across actual themes, small screens, enlarged text, and keyboard interactions.

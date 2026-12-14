@@ -115,6 +115,7 @@ const PercentagesPieQuiz = ({
                 {slices.map((s, i) => (
                   <Cell
                     key={i}
+                    aria-label={`${s.name}: ${s.value} of ${total} ${unit}`}
                     fill={s.color}
                     opacity={selected === null || selected === i ? 1 : 0.4}
                     className="transition-opacity duration-300"

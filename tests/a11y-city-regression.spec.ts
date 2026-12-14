@@ -20,6 +20,10 @@ for (const shop of ["smoothie", "bakery", "bookstore", "arcade"]) {
           }, { shop, stage, theme, mode });
           await page.reload({ waitUntil: "domcontentloaded" });
           await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
+          await page.evaluate(async () => {
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+          });
           await page.waitForFunction(() => !document.getAnimations().some(animation =>
             animation.playState === "running" && animation.effect?.getTiming().iterations !== Infinity));
           const result = await runAxe(page, `city-${shop}-${stage.kind}-${theme}-${mode}`);
