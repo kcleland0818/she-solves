@@ -115,7 +115,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, u
         <p className="mb-3">{undoMode === "add" ? `The apprentice added ${known} drops.` : "The apprentice doubled the drops."} The starting amount is unknown.</p>
         <PotionVial value={total} label="Finished vial" />
         <p className="mt-3 text-xl font-extrabold" aria-label={undoMode === "add" ? `x plus ${known} equals ${total}` : `2 times x equals ${total}`}>{undoMode === "add" ? `x + ${known} = ${total}` : `2x = ${total}`}</p>
-        <p className="mt-2 text-sm">This records the recipe. Build a different equation below to undo it.</p>
+        <p className="mt-2 text-sm">{undoMode === "add" ? "This equation shows addition in the recipe. Your equation below should use subtraction to undo it." : "This equation shows doubling in the recipe. Your equation below should use division by 2 to undo it."}</p>
       </div> : <div className="rounded-3xl border-2 border-border bg-card p-4 text-card-foreground shadow-md">
         <h3 className="mb-4 text-center text-sm font-bold">What the balanced pans show</h3>
         <div className="grid grid-cols-1 items-center gap-4 min-[400px]:grid-cols-[1fr_auto_1fr] min-[400px]:gap-2 sm:gap-4">
@@ -152,7 +152,8 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, u
       {!solved ? (
         <>
           <div className="rounded-2xl border border-border bg-card p-4">
-            <h3 className="text-center text-sm font-bold text-card-foreground">Your equation</h3>
+            <h3 className="text-center text-sm font-bold text-card-foreground">{undoMode ? "Your undo equation" : "Your equation"}</h3>
+            {undoMode && <p className="mt-2 mb-3 text-center text-sm text-card-foreground">Put the finished amount and its undo calculation on one side of =. Put x alone on the other side. Either side can come first. Then press Check equation.</p>}
             <p className="mb-3 text-center text-xs text-muted-foreground">Tap tiles below in reading order. Tap a tile in your equation to send it back.</p>
             <ol aria-label="Your equation tiles" className="flex min-h-14 flex-wrap items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background p-2">
               {answer.length === 0 ? (

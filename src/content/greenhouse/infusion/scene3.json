@@ -1,7 +1,6 @@
 {
-  "intro": "The letter x names the starting amount of nectar. The recipe and the drops show what happened. Build an equation that undoes the recipe to find x. The equals sign needs an amount on each side.",
   "puzzles": [
-    { "heading": "Write the Undo: Added Drops", "known": 3, "total": 7, "undoMode": "add", "skillLabel": "I can write an undo equation", "nextLabel": "Try undoing a double" },
-    { "heading": "Write the Undo: Doubled Drops", "known": 2, "total": 8, "undoMode": "double", "skillLabel": "I can connect drops and algebra", "nextLabel": "Finish the Infusion Lab" }
+    { "heading": "Write the Undo: Added Drops", "intro": "x stands for the starting number of drops. The finished vial has 7 drops after the apprentice added 3. Use the tiles to show how to find x by undoing that addition. Start with the finished amount and subtract the added drops. Put that calculation on one side of = and x alone on the other. Show the calculation, not just the starting number of drops.", "known": 3, "total": 7, "undoMode": "add", "skillLabel": "I can write an undo equation", "nextLabel": "Try undoing a double" },
+    { "heading": "Write the Undo: Doubled Drops", "intro": "x stands for the starting number of drops. The finished vial has 8 drops after the apprentice doubled the amount. Use the tiles to show how to find x by undoing that doubling. Start with the finished amount and divide it into two equal groups. Put that calculation on one side of = and x alone on the other. Show the calculation, not just the starting number of drops.", "known": 2, "total": 8, "undoMode": "double", "skillLabel": "I can connect drops and algebra", "nextLabel": "Finish the Infusion Lab" }
   ]
 }
