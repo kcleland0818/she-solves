@@ -19,7 +19,7 @@ describe("Infusion Lab interactions", () => {
   it("requires trying the recipe before choosing an undo", () => {
     render(<PotionReverser heading="Test recipe" intro="Try it" discovery recipes={[{ start: 4, steps: [{ kind: "add", amount: 3 }] }]} skillLabel="Undo" nextLabel="Next" onComplete={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Check undo step" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Try the recipe step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Do Step 1: Add 3 drops" }));
     expect(screen.getByText("7 drops", { exact: true })).toBeInTheDocument();
   });
   it("rejects the wrong undo order without changing drops or completing an answer", () => {

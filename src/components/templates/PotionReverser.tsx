@@ -42,6 +42,10 @@ const PotionReverser = ({ heading, intro, recipes, discovery = false, skillLabel
   const expected = !solved ? inverseStep(recipe.steps[targetIndex]) : null;
   const addAmount = recipe.steps.find(s => s.kind === "add")?.amount ?? 2;
   const tools: RecipeStep[] = [{ kind: "subtract", amount: addAmount }, { kind: "add", amount: addAmount }, { kind: "halve", amount: 2 }, { kind: "double", amount: 2 }];
+  const startingDrops = `${recipe.start} ${recipe.start === 1 ? "drop" : "drops"}`;
+  const undoPrompt = discovery
+    ? `Now the vial has ${value} ${value === 1 ? "drop" : "drops"}. Which tool reverses that step and brings it back to ${startingDrops}?`
+    : intro;
 
   useEffect(() => { headingRef.current?.focus(); }, [round]);
   useEffect(() => {
@@ -62,7 +66,7 @@ const PotionReverser = ({ heading, intro, recipes, discovery = false, skillLabel
   const check = () => {
     if (!choice) { show("Choose a pipette tool", "Tap a tool below the recipe card, then check your undo step."); return; }
     if (!expected || !sameStep(choice, expected)) {
-      show("Let’s try another undo", "Look at the highlighted recipe step. Choose the action that reverses it. Undo the last step first, then work back up the card. Your drops have not changed."); return;
+      show("Let’s try another undo", `Look at the highlighted recipe step. Choose the action that reverses it. ${recipe.steps.length > 1 ? "Undo the last step first, then work back up the card. " : ""}Your drops have not changed.`); return;
     }
     const result = applyRecipeStep(value, choice);
     pour(result); setUndone(n => n + 1); setChoice(null);
@@ -78,19 +82,20 @@ const PotionReverser = ({ heading, intro, recipes, discovery = false, skillLabel
   };
   return <section aria-label={heading} className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24">
     <div className="text-center"><h2 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none [overflow-wrap:anywhere]">{heading}</h2><p className="mt-1 text-sm text-muted-foreground">Recipe {round + 1} of {recipes.length}. No rush.</p></div>
-    <RowanSpeech text={intro} />
+    <RowanSpeech text={discovery && started && !solved ? undoPrompt : discovery && solved ? `You reversed the recipe and brought the vial back to ${startingDrops}.` : intro} />
     <div className="grid gap-4 rounded-3xl border-2 border-primary/30 bg-card p-4 text-card-foreground sm:grid-cols-2">
-      <PotionVial value={value} label={!started ? "Starting vial" : solved ? "Starting amount recovered" : "Vial to undo"} animate={!reduced && busy} />
+      <PotionVial value={value} label={!started ? "Starting vial" : solved ? "Starting amount recovered" : "Vial after the recipe"} animate={!reduced && busy} />
       <div className="min-w-0"><h3 className="mb-3 font-extrabold">Rowan’s recipe card</h3><p className="mb-2 text-sm">{discovery ? `Start with ${recipe.start} drops.` : "Starting amount: unknown."}</p>
         <ol className="space-y-2">{recipe.steps.map((step, i) => <li key={i} aria-current={started && i === targetIndex ? "step" : undefined} className={`rounded-xl border-2 p-3 text-sm ${started && i === targetIndex ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary text-secondary-foreground"}`}>
           <strong>Step {i + 1}: {stepLabel(step)}</strong><p className="mt-1 text-xs">{started && i > targetIndex ? "✓ Undone" : started && i === targetIndex ? "↶ Undo this step next" : "↓ Recipe step"}</p>
         </li>)}</ol>
-        <p className="mt-3 text-sm">{solved ? "You are back at the start." : started ? "Work upwards from the last recipe step." : "Try the recipe, then undo it."}</p>
+        {discovery && !solved && <p className="mt-3 text-sm font-bold">Goal: bring the vial back to {startingDrops}.</p>}
+        <p className="mt-3 text-sm">{solved ? "You are back at the start." : started ? recipe.steps.length > 1 ? "Work upwards from the last recipe step." : "Now pick the tool that reverses this step." : "First, do this step to see what changes."}</p>
       </div>
     </div>
-    {!solved && (!started ? <div className="flex justify-center"><Button onClick={() => { pour(recipeEnd(recipe)); setStarted(true); show("Recipe applied", "The recipe changed the drops. Now choose the tool that reverses the highlighted step."); }} disabled={busy}>Try the recipe step <Pipette aria-hidden="true" /></Button></div> : <>
-      <fieldset className="rounded-2xl border border-border bg-card p-3"><legend className="px-2 font-bold text-foreground">Choose an undo pipette</legend><p className="mb-3 text-center text-sm text-muted-foreground">Choose a tool, then press Check undo step.</p><div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">{tools.map(tool => <Button key={tool.kind} variant="outline" className="h-full w-full aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground" aria-pressed={choice ? sameStep(choice, tool) : false} disabled={busy} onClick={() => setChoice(tool)}><Undo2 aria-hidden="true" />{stepLabel(tool)}</Button>)}</div></fieldset>
-      <div className="flex flex-wrap justify-center gap-2"><Button disabled={busy} onClick={check}>Check undo step</Button><Button variant="outline" disabled={busy} onClick={() => show("Rowan’s hint", "Adding is reversed by taking away the same amount. Doubling is reversed by halving. Look at the highlighted step, not the first step on the card.")}><Lightbulb aria-hidden="true" />Hint</Button><Button variant="ghost" disabled={busy} onClick={reset}>Start over</Button></div>
+    {!solved && (!started ? <div className="flex justify-center"><Button onClick={() => { pour(recipeEnd(recipe)); setStarted(true); show("Recipe applied", discovery ? `The vial changed from ${startingDrops} to ${recipeEnd(recipe)} drops. Pick a tool to bring it back to ${startingDrops}, then press Check undo step.` : "The recipe changed the drops. Now choose the tool that reverses the highlighted step."); }} disabled={busy}>{recipe.steps.length === 1 ? `Do Step 1: ${stepLabel(recipe.steps[0])}` : "Do the recipe steps"} <Pipette aria-hidden="true" /></Button></div> : <>
+      <fieldset className="rounded-2xl border border-border bg-card p-3"><legend className="px-2 font-bold text-foreground">Choose an undo pipette</legend><p className="mb-3 text-center text-sm text-muted-foreground">{discovery ? `Pick the tool that brings the vial back to ${startingDrops}, then press Check undo step.` : "Choose a tool, then press Check undo step."}</p><div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">{tools.map(tool => <Button key={tool.kind} variant="outline" className="h-full w-full aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90 aria-pressed:hover:text-primary-foreground" aria-pressed={choice ? sameStep(choice, tool) : false} disabled={busy} onClick={() => setChoice(tool)}><Undo2 aria-hidden="true" />{stepLabel(tool)}</Button>)}</div></fieldset>
+      <div className="flex flex-wrap justify-center gap-2"><Button disabled={busy} onClick={check}>Check undo step</Button><Button variant="outline" disabled={busy} onClick={() => show("Rowan’s hint", `Adding is reversed by taking away the same amount. Doubling is reversed by halving. ${recipe.steps.length > 1 ? "Look at the highlighted step, not the first step on the card." : "Look at the highlighted step and choose its opposite action."}`)}><Lightbulb aria-hidden="true" />Hint</Button><Button variant="ghost" disabled={busy} onClick={reset}>Start over</Button></div>
     </>)}
     {feedback && <div ref={feedbackRef} tabIndex={-1} role="region" aria-labelledby="potion-feedback-title" className="scroll-mb-24 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"><h3 id="potion-feedback-title" className="mb-2 text-center font-bold text-foreground">{feedback.title}</h3><RowanSpeech text={feedback.text} /></div>}
     {solved && <div className="flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-card p-4 text-center"><SkillStamp label={lastRound ? skillLabel : "I can undo added drops"} /><Button ref={nextRef} disabled={busy} onClick={next}>{lastRound ? nextLabel : "Try doubling and halving"}<ArrowRight aria-hidden="true" /></Button></div>}

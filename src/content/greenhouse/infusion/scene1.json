@@ -1,6 +1,6 @@
 {
   "heading": "Do and Undo",
-  "intro": "We use drops of moonflower nectar to prepare a plant tonic. First, try a recipe step. Then use a pipette tool to undo it and return to the starting amount. You can always try again.",
+  "intro": "Let’s test one recipe step and then reverse it. First, tap the button below to watch the drops change. Then you will choose a tool to bring the vial back to its starting amount. You can always try again.",
   "discovery": true,
   "recipes": [
     { "start": 4, "steps": [{ "kind": "add", "amount": 3 }] },
