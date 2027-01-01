@@ -19,3 +19,4 @@
 - Lesson completion content uses a section inside the runner’s single main landmark; nested main landmarks confuse landmark navigation.
 - City action and selected buttons pair primary with primary-foreground, rather than mixing gradient endpoints with unrelated foreground tokens, to preserve contrast in light and dark themes.
 - Shared buttons and dialog close controls have at least 44px targets; interactive math symbols retain readable glyphs inside padded targets.
+- Infusion recipe rules and seeded generation live in `src/content/generators/undoRecipes.ts`; `PotionReverser` validates the inverse of the last remaining step before changing drops, so lesson and practice share one undo-order rule.

@@ -42,6 +42,13 @@ export const COMPONENTS = {
   ApothecaryScene3: lazy(() => import("@/components/ApothecaryScene3")),
   ApothecaryCompletion: lazy(() => import("@/components/ApothecaryCompletion")),
   ApothecaryPractice: lazy(() => import("@/components/ApothecaryPractice")),
+  InfusionWelcome: lazy(() => import("@/components/InfusionWelcome")),
+  InfusionScene1: lazy(() => import("@/components/InfusionScene1")),
+  InfusionScene2: lazy(() => import("@/components/InfusionScene2")),
+  InfusionScene3: lazy(() => import("@/components/InfusionScene3")),
+  InfusionCompletion: lazy(() => import("@/components/InfusionCompletion")),
+  InfusionPractice: lazy(() => import("@/components/InfusionPractice")),
+
 } as const satisfies Record<string, LazyExoticComponent<ComponentType<any>>>;
 
 export type ComponentId = keyof typeof COMPONENTS;

@@ -25,3 +25,5 @@
 
 - [x] Fix City chart accessibility, completion landmarks, button contrast, and touch targets.
 - [x] Verify City fixes across actual themes, small screens, enlarged text, and keyboard interactions.
+- [x] Add the Infusion Lab concrete-to-symbol lessons and generated practice.
+- [x] Verify undo rules, sequential unlocking, saved resume, keyboard/touch access, themes, and enlarged text.

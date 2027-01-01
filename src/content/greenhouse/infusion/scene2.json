@@ -1,0 +1,8 @@
+{
+  "heading": "Reverse the Recipe",
+  "intro": "My apprentice added 3 drops, then doubled the nectar. They forgot the starting amount. The last recipe step is the first one to undo. Work back up the card, one step at a time.",
+  "discovery": false,
+  "recipes": [{ "start": 2, "steps": [{ "kind": "add", "amount": 3 }, { "kind": "double", "amount": 2 }] }],
+  "skillLabel": "I can work backwards",
+  "nextLabel": "Connect drops to symbols"
+}

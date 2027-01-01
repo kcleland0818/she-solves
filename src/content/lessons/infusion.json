@@ -1,0 +1,10 @@
+{
+  "id": "infusion", "shopName": "The Infusion Lab", "bgClass": "bg-background",
+  "progressLabels": ["Do & Undo", "Work Back", "Symbols"],
+  "welcome": "InfusionWelcome", "completion": "InfusionCompletion", "practice": "InfusionPractice",
+  "activities": [
+    { "id": "scene1", "component": "InfusionScene1" },
+    { "id": "scene2", "component": "InfusionScene2" },
+    { "id": "scene3", "component": "InfusionScene3" }
+  ]
+}

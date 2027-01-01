@@ -7,6 +7,7 @@ import { STATIONS, getStation, type StationId } from "@/content/greenhouse/stati
 import { getCompletedStations, isStationUnlocked, markStationComplete } from "@/lib/greenhouseProgress";
 import LessonRunner from "@/components/LessonRunner";
 import apothecaryLesson from "@/content/lessons/apothecary.json";
+import infusionLesson from "@/content/lessons/infusion.json";
 import ContinueButton from "@/components/ContinueButton";
 import { firstUnfinishedActivity, isLessonInProgress } from "@/lib/resume";
 import type { Lesson } from "@/content/lessons/types";
@@ -41,19 +42,28 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
   const resumeIdx = firstUnfinishedActivity(apothecary);
   const apothecaryInProgress = isLessonInProgress(apothecary, completed.has("apothecary"));
 
-  if (openStation === "apothecary") {
+  const infusion = infusionLesson as Lesson;
+  const infusionResumeIdx = firstUnfinishedActivity(infusion);
+  const infusionInProgress = isLessonInProgress(infusion, completed.has("infusion"));
+
+  if (openStation === "apothecary" || openStation === "infusion") {
+    const activeStation = openStation;
+    const activeLesson = activeStation === "apothecary" ? apothecary : infusion;
+    const activeResume = activeStation === "apothecary" ? resumeIdx : infusionResumeIdx;
+    const inProgress = activeStation === "apothecary" ? apothecaryInProgress : infusionInProgress;
     return (
       <LessonRunner
-        lesson={apothecary}
-        initialStage={apothecaryInProgress && resumeIdx !== null ? { kind: "activity", idx: resumeIdx } : undefined}
+        key={activeStation}
+        lesson={activeLesson}
+        initialStage={inProgress && activeResume !== null ? { kind: "activity", idx: activeResume } : undefined}
         topSlot={topSlot}
         exitDestination="garden map"
         onLessonComplete={() => {
-          markStationComplete("apothecary");
+          markStationComplete(activeStation);
           setCompleted(getCompletedStations());
         }}
         onExit={() => {
-          returnFocus.current = "apothecary";
+          returnFocus.current = activeStation;
           setOpenStation(null);
         }}
       />
@@ -105,6 +115,9 @@ const GreenhouseTrail = ({ topSlot }: Props) => {
             total={apothecary.activities.length}
             onContinue={() => setOpenStation("apothecary")}
           />
+        )}
+        {infusionInProgress && infusionResumeIdx !== null && isStationUnlocked("infusion", completed) && (
+          <ContinueButton place={infusion.shopName} step={infusionResumeIdx + 1} total={infusion.activities.length} onContinue={() => setOpenStation("infusion")} />
         )}
         <h1 className="text-xl md:text-4xl font-extrabold leading-tight">
           <span aria-hidden="true">🌿 </span>The Alchemist's Greenhouse

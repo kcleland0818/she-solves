@@ -1,0 +1,7 @@
+{
+  "intro": "The letter x names the starting amount of nectar. The recipe and the drops show what happened. Build an equation that undoes the recipe to find x. The equals sign needs an amount on each side.",
+  "puzzles": [
+    { "heading": "Write the Undo: Added Drops", "known": 3, "total": 7, "undoMode": "add", "skillLabel": "I can write an undo equation", "nextLabel": "Try undoing a double" },
+    { "heading": "Write the Undo: Doubled Drops", "known": 2, "total": 8, "undoMode": "double", "skillLabel": "I can connect drops and algebra", "nextLabel": "Finish the Infusion Lab" }
+  ]
+}

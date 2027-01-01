@@ -372,3 +372,11 @@
   --apothecary-petal: var(--secondary);
   --apothecary-petal-foreground: var(--secondary-foreground);
 }
+
+/* A gentle pour stays inside the vial, with no motion for reduced-motion users. */
+@keyframes infusion-pour {
+  from { transform: translateY(-8px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.infusion-drops { animation: infusion-pour 350ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .infusion-drops { animation: none; } }

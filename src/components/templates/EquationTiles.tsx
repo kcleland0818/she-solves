@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import RowanSpeech from "@/components/RowanSpeech";
 import SkillStamp from "@/components/SkillStamp";
 import { WeightDots } from "./ApothecaryScale";
+import { PotionVial } from "./PotionReverser";
 
 export interface EquationPuzzle {
   heading: string;
@@ -13,6 +14,7 @@ export interface EquationPuzzle {
   ingredient: string;
   skillLabel: string;
   nextLabel?: string;
+  undoMode?: "add" | "double";
 }
 
 interface Props extends EquationPuzzle {
@@ -23,7 +25,7 @@ export const equationHasTwoSides = (tiles: string[]) => {
   const equals = tiles.indexOf("=");
   if (equals <= 0 || equals === tiles.length - 1 || tiles.lastIndexOf("=") !== equals) return false;
   const isExpression = (side: string[]) => side.length % 2 === 1 && side.every((tile, index) =>
-    index % 2 === 0 ? /^(x|\d+)$/.test(tile) : tile === "+" || tile === "−"
+    index % 2 === 0 ? /^(x|\d+)$/.test(tile) : tile === "+" || tile === "−" || tile === "÷"
   );
   return isExpression(tiles.slice(0, equals)) && isExpression(tiles.slice(equals + 1));
 };
@@ -39,8 +41,14 @@ export const equationIsCorrect = (tiles: string[], known: number, total: number)
   ].includes(equation);
 };
 
-const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, nextLabel = "Finish lesson →", onComplete }: Props) => {
-  const [tiles] = useState(() => scrambleEquationTiles(known, total));
+export const undoEquationIsCorrect = (tiles: string[], known: number, total: number, mode: "add" | "double") => {
+  if (!equationHasTwoSides(tiles)) return false;
+  const expression = `${total}${mode === "add" ? "−" : "÷"}${known}`;
+  return [expression + "=x", "x=" + expression].includes(tiles.join(""));
+};
+
+const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, undoMode, nextLabel = "Finish lesson →", onComplete }: Props) => {
+  const [tiles] = useState(() => undoMode ? scrambleUndoTiles(known, total, undoMode) : scrambleEquationTiles(known, total));
   const [answer, setAnswer] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: "hint" | "check"; text: string } | null>(null);
@@ -67,20 +75,20 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
 
   const check = () => {
     if (!equationHasTwoSides(answer)) {
-      showFeedback("check", "An equation needs one equals sign with an amount on each side. Each side can be a jar, a number, or amounts joined by + or −. Check that neither side is empty and that each + or − has an amount before and after it.");
+      showFeedback("check", "An equation needs one equals sign with an amount on each side. Each side can be x, a number, or amounts joined by an operation. Check that neither side is empty and that each operation has an amount before and after it.");
       return;
     }
-    if (equationIsCorrect(answer, known, total)) {
-      const unknown = total - known;
-      showFeedback("check", `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`, false);
+    if (undoMode ? undoEquationIsCorrect(answer, known, total, undoMode) : equationIsCorrect(answer, known, total)) {
+      const unknown = undoMode === "double" ? total / known : total - known;
+      showFeedback("check", undoMode ? `You wrote an equation that undoes the recipe! ${total} ${undoMode === "add" ? "minus" : "divided by"} ${known} equals ${unknown}. The starting vial held ${unknown} drops. Which operation helped you find the missing amount? You can recover a missing recipe amount with algebra.` : `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`, false);
       setSolved(true);
     } else {
-      showFeedback("check", "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
+      showFeedback("check", undoMode ? "Your equation has two sides. Start with the finished amount, undo the recipe operation, and make that expression equal to x. Check the recipe and try again. There is no penalty." : "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
     }
   };
 
   const hint = () => {
-    showFeedback("hint", "The mystery jar is called x. The + tile joins amounts on the same pan. The = tile means ‘the same as’ and belongs between the two pans.");
+    showFeedback("hint", undoMode ? "x stands for the starting amount. Undo adding with subtraction, or undo doubling by dividing into two equal groups. Put one equals sign between the expression and x." : "The mystery jar is called x. The + tile joins amounts on the same pan. The = tile means ‘the same as’ and belongs between the two pans.");
   };
 
   const addTile = (tile: string) => {
@@ -98,11 +106,17 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-4 pb-24" aria-label={heading}>
       <div className="min-w-0 max-w-full text-center">
         <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-extrabold text-foreground focus:outline-none [overflow-wrap:anywhere]">{heading}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">From a balanced picture to an equation</p>
+        <p className="mt-1 text-sm text-muted-foreground">{undoMode ? "From a recipe to an undo equation" : "From a balanced picture to an equation"}</p>
       </div>
       <RowanSpeech text={intro} />
 
-      <div className="rounded-3xl border-2 border-border bg-card p-4 text-card-foreground shadow-md">
+      {undoMode ? <div className="rounded-3xl border-2 border-primary/30 bg-card p-4 text-center text-card-foreground shadow-md">
+        <h3 className="mb-3 font-bold">The finished recipe</h3>
+        <p className="mb-3">{undoMode === "add" ? `The apprentice added ${known} drops.` : "The apprentice doubled the drops."} The starting amount is unknown.</p>
+        <PotionVial value={total} label="Finished vial" />
+        <p className="mt-3 text-xl font-extrabold" aria-label={undoMode === "add" ? `x plus ${known} equals ${total}` : `2 times x equals ${total}`}>{undoMode === "add" ? `x + ${known} = ${total}` : `2x = ${total}`}</p>
+        <p className="mt-2 text-sm">This records the recipe. Build a different equation below to undo it.</p>
+      </div> : <div className="rounded-3xl border-2 border-border bg-card p-4 text-card-foreground shadow-md">
         <h3 className="mb-4 text-center text-sm font-bold">What the balanced pans show</h3>
         <div className="grid grid-cols-1 items-center gap-4 min-[400px]:grid-cols-[1fr_auto_1fr] min-[400px]:gap-2 sm:gap-4">
           <div className="min-w-0 rounded-2xl border-2 border-primary/40 bg-background p-3 text-center">
@@ -133,7 +147,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
           </div>
         </div>
         <p className="mt-4 text-center text-sm">The jar of {ingredient} and {known} weights balance {total} weights.</p>
-      </div>
+      </div>}
 
       {!solved ? (
         <>
@@ -194,11 +208,11 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, n
 
       {solved && (
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-primary/30 bg-card p-4 text-center">
-          <div className="rounded-xl bg-background px-5 py-3 text-2xl font-extrabold text-foreground" aria-label={`x plus ${known} equals ${total}; x equals ${total - known}`}>
+          {undoMode ? <PotionVial value={undoMode === "double" ? total / known : total - known} label="Starting amount recovered" /> : <div className="rounded-xl bg-background px-5 py-3 text-2xl font-extrabold text-foreground" aria-label={`x plus ${known} equals ${total}; x equals ${total - known}`}>
             x + {known} = {total} <span className="mx-2 text-muted-foreground">→</span> x = {total - known}
-          </div>
+          </div>}
           <SkillStamp label={skillLabel} />
-          <p className="text-sm text-card-foreground">The letter x is just a name for the mystery jar. You already understood the important part: both sides are equal.</p>
+          <p className="text-sm text-card-foreground">{undoMode ? "The letter x names the starting amount. Your undo equation helped find it." : "The letter x is just a name for the mystery jar. You already understood the important part: both sides are equal."}</p>
           <Button ref={nextRef} type="button" className="h-auto min-h-11 max-w-full whitespace-normal px-4 py-2 [overflow-wrap:anywhere]" onClick={onComplete}>{nextLabel}<ArrowRight aria-hidden="true" /></Button>
         </div>
       )}
@@ -217,6 +231,20 @@ export function scrambleEquationTiles(known: number, total: number, random = Mat
   // Even a chance shuffle must not present the answer in reading order.
   const relevant = tiles.filter((tile) => tile !== "−" && tile !== String(known + 1));
   if (equationIsCorrect(relevant, known, total)) {
+    const equals = tiles.indexOf("=");
+    [tiles[0], tiles[equals]] = [tiles[equals], tiles[0]];
+  }
+  return tiles;
+}
+
+export function scrambleUndoTiles(known: number, total: number, mode: "add" | "double", random = Math.random) {
+  const tiles = ["x", String(known), "=", String(total), "−", "÷", "+"];
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  const relevant = tiles.filter(tile => !["+", mode === "add" ? "÷" : "−"].includes(tile));
+  if (undoEquationIsCorrect(relevant, known, total, mode)) {
     const equals = tiles.indexOf("=");
     [tiles[0], tiles[equals]] = [tiles[equals], tiles[0]];
   }
