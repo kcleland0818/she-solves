@@ -71,8 +71,15 @@ const PotionReverser = ({ heading, intro, recipes, discovery = false, skillLabel
     const result = applyRecipeStep(value, choice);
     pour(result); setUndone(n => n + 1); setChoice(null);
     const done = undone + 1 === recipe.steps.length;
-    const explanation = `${stepLabel(recipe.steps[targetIndex])} is undone by ${stepLabel(choice).toLowerCase()}. ${value} drops become ${result} drops.`;
-    show(done ? "You found the starting amount!" : "That step is undone!", `${explanation} ${done ? `The recipe has been reversed. The starting amount was ${result} drops. Which recipe step did you undo first? You can use this method to recover a missing recipe amount.` : "Now undo the next highlighted step above it."}`, !done);
+    const recipeStep = recipe.steps[targetIndex];
+    const explanation = recipeStep.kind === "double"
+      ? `You undid doubling by halving the drops. Half of ${value} is ${result}.`
+      : recipeStep.kind === "halve"
+        ? `You undid halving by doubling the drops. Double ${value} is ${result}.`
+        : recipeStep.kind === "add"
+          ? `You undid adding ${recipeStep.amount} ${recipeStep.amount === 1 ? "drop" : "drops"} by taking the same amount away. ${value} drops became ${result} ${result === 1 ? "drop" : "drops"}.`
+          : `You undid taking out ${recipeStep.amount} ${recipeStep.amount === 1 ? "drop" : "drops"} by adding the same amount back. ${value} drops became ${result} ${result === 1 ? "drop" : "drops"}.`;
+    show(done ? "You found the starting amount!" : "That step is undone!", `${explanation} ${done ? `You are back at the starting amount of ${result} ${result === 1 ? "drop" : "drops"}. Well done!` : "Now undo the next highlighted step above it."}`, !done);
     if (done && lastRound) onSolved?.();
   };
   const next = () => {
