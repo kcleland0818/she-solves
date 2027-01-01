@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PotionReverser from "./PotionReverser";
-import { undoEquationIsCorrect, scrambleUndoTiles } from "./EquationTiles";
+import { diagnoseUndoEquation, undoEquationIsCorrect, scrambleUndoTiles } from "./EquationTiles";
 import { getCompletedStations, isStationUnlocked, markStationComplete } from "@/lib/greenhouseProgress";
 import { getCompletedActivities, getPracticeRounds } from "@/lib/progress";
 import InfusionPractice from "@/components/InfusionPractice";
@@ -49,6 +49,20 @@ describe("Infusion Lab interactions", () => {
       const tiles = scrambleUndoTiles(3, 7, "add", () => random);
       expect(undoEquationIsCorrect(tiles.filter(t => !["+", "÷"].includes(t)), 3, 7, "add")).toBe(false);
     }
+  });
+  it("identifies adding again instead of undoing addition on either side of equals", () => {
+    expect(diagnoseUndoEquation(["7", "+", "3", "=", "x"], 3, 7, "add").kind).toBe("wrong-operation");
+    expect(diagnoseUndoEquation(["x", "=", "7", "+", "3"], 3, 7, "add").kind).toBe("wrong-operation");
+  });
+  it("identifies subtracting instead of undoing doubling", () => {
+    expect(diagnoseUndoEquation(["8", "−", "2", "=", "x"], 2, 8, "double").kind).toBe("wrong-operation");
+  });
+  it("distinguishes misplaced x, copied recipes, reversed amounts and missing calculations", () => {
+    expect(diagnoseUndoEquation(["7", "−", "x", "=", "3"], 3, 7, "add").kind).toBe("x-placement");
+    expect(diagnoseUndoEquation(["x", "+", "3", "=", "7"], 3, 7, "add").kind).toBe("original-recipe");
+    expect(diagnoseUndoEquation(["3", "−", "7", "=", "x"], 3, 7, "add").kind).toBe("starting-amount");
+    expect(diagnoseUndoEquation(["7", "=", "x"], 3, 7, "add").kind).toBe("missing-calculation");
+    expect(diagnoseUndoEquation(["8", "÷", "7", "=", "x"], 2, 8, "double").kind).toBe("wrong-amount");
   });
   it("counts solved practice once without changing story progress", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(42 / 2 ** 31);

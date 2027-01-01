@@ -47,6 +47,29 @@ export const undoEquationIsCorrect = (tiles: string[], known: number, total: num
   return [expression + "=x", "x=" + expression].includes(tiles.join(""));
 };
 
+export const diagnoseUndoEquation = (tiles: string[], known: number, total: number, mode: "add" | "double") => {
+  const equals = tiles.indexOf("=");
+  const sides = [tiles.slice(0, equals), tiles.slice(equals + 1)];
+  const expression = sides.find(side => side.join("") !== "x") ?? [];
+  if (!sides.some(side => side.join("") === "x")) {
+    const originalRecipe = mode === "add" && equationIsCorrect(tiles, known, total);
+    return { kind: originalRecipe ? "original-recipe" : "x-placement", text: originalRecipe
+      ? `You wrote the recipe equation. It shows adding ${known} drops, not undoing the addition. Start with the finished ${total} drops and show the opposite action. Put x alone on the other side of the equals sign.`
+      : "Your equation does not have x alone on either side of the equals sign. x names the starting amount. Keep x alone on one side and put the finished amount with its undo calculation on the other." };
+  }
+  if (expression.length === 1) return { kind: "missing-calculation", text: `You put ${expression[0]} opposite x, but the undo calculation is missing. Show how to work backwards from the finished ${total} drops using a number, an operation, and another number.` };
+  if (expression[0] !== String(total)) return { kind: "starting-amount", text: `Your calculation starts with ${expression[0]}. The finished vial has ${total} drops. Start with that finished amount when working backwards through the recipe.` };
+  const operation = expression[1];
+  const expected = mode === "add" ? "−" : "÷";
+  if (operation !== expected) {
+    const amount = Number(expression[2]);
+    const effect = operation === "+" ? `adds ${amount} more drops, making ${total + amount}` : operation === "−" ? `takes away ${amount} drops, leaving ${total - amount}` : `divides the drops into ${amount} equal groups`;
+    return { kind: "wrong-operation", text: `Your calculation ${expression.join(" ")} ${effect}. ${mode === "add" ? `The recipe already added ${known} drops. ${operation === "+" ? "Adding more" : "Dividing"} does not undo that addition. To reverse it, take away the same number of drops that were added.` : `The recipe doubled the starting amount. ${operation === "+" ? "Adding drops" : "Taking away drops"} does not undo doubling. To reverse it, split the finished amount into two equal groups.`} Change the operation tile and try again.` };
+  }
+  if (expression[2] !== String(known)) return { kind: "wrong-amount", text: `You chose the correct undo operation, but used ${expression[2]}. ${mode === "add" ? `The recipe added ${known} drops. Take away that same amount.` : "Doubling makes two equal groups. Divide by the number of groups."} Change the number after the operation and try again.` };
+  return { kind: "extra-tiles", text: "Your undo calculation has extra tiles. Keep just the finished amount, one undo operation, and the number needed to undo the recipe on one side. Keep x alone on the other." };
+};
+
 const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, undoMode, nextLabel = "Finish lesson →", onComplete }: Props) => {
   const [tiles] = useState(() => undoMode ? scrambleUndoTiles(known, total, undoMode) : scrambleEquationTiles(known, total));
   const [answer, setAnswer] = useState<string[]>([]);
@@ -83,7 +106,7 @@ const EquationTiles = ({ heading, intro, known, total, ingredient, skillLabel, u
       showFeedback("check", undoMode ? `You undid ${undoMode === "add" ? `adding ${known} drops by subtracting ${known}` : `doubling by dividing by ${known}`}. ${total} ${undoMode === "add" ? "minus" : "divided by"} ${known} equals ${unknown}. The starting vial held ${unknown} ${unknown === 1 ? "drop" : "drops"}. Your equation is correct. Well done!` : `You connected the picture to symbols! x + ${known} = ${total} records the balanced pans. Removing ${known} from both sides leaves x = ${unknown}, so the jar weighs ${unknown}. You built an equation and found the unknown.`, false);
       setSolved(true);
     } else {
-      showFeedback("check", undoMode ? "Your equation has two sides. Start with the finished amount, undo the recipe operation, and make that expression equal to x. Check the recipe and try again. There is no penalty." : "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
+      showFeedback("check", undoMode ? diagnoseUndoEquation(answer, known, total, undoMode).text : "Your equation has two sides. Now compare each side with a pan in the picture. Keep the jar and the weights sharing a pan together, and check the amount on the other pan. Undo a tile and try again. There is no penalty.");
     }
   };
 
