@@ -53,7 +53,7 @@ const SkillsDashboard = () => {
         </button>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-md rounded-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md rounded-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-primary" aria-hidden="true" /> Your Skills
