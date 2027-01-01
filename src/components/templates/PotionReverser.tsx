@@ -66,7 +66,15 @@ const PotionReverser = ({ heading, intro, recipes, discovery = false, skillLabel
   const check = () => {
     if (!choice) { show("Choose a pipette tool", "Tap a tool below the recipe card, then check your undo step."); return; }
     if (!expected || !sameStep(choice, expected)) {
-      show("Let’s try another undo", `Look at the highlighted recipe step. Choose the action that reverses it. ${recipe.steps.length > 1 ? "Undo the last step first, then work back up the card. " : ""}Your drops have not changed.`); return;
+      const effect = choice.kind === "double"
+        ? "Doubling would make the amount twice as large."
+        : choice.kind === "halve"
+          ? "Halving would split the amount into two equal parts and keep one part."
+          : choice.kind === "add"
+            ? `Adding ${choice.amount} ${choice.amount === 1 ? "drop" : "drops"} would increase the amount by ${choice.amount}.`
+            : `Taking out ${choice.amount} ${choice.amount === 1 ? "drop" : "drops"} would decrease the amount by ${choice.amount}.`;
+      const target = recipe.steps[targetIndex];
+      show("Let’s try another undo", `${effect} The highlighted recipe step is “${stepLabel(target)}”. ${recipe.steps.length > 1 ? "Reverse this step before moving to the step above it. " : ""}Choose a tool that reverses this change, rather than making a different change.`); return;
     }
     const result = applyRecipeStep(value, choice);
     pour(result); setUndone(n => n + 1); setChoice(null);
